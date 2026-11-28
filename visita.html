@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Seja bem-vindo!</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<style>
+:root{--bg:#EEF0F5;--surface:#fff;--ink:#1A1E31;--muted:#5B6176;--line:#DADDE7;--brand:#2A3889;--brand-ink:#fff;--ok:#1E8656;--danger:#B43A3A;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#11131B;--surface:#1A1D28;--ink:#E8EAF2;--muted:#9AA0B5;--line:#2E3243;--brand:#8E9DF2;--brand-ink:#11131B;--ok:#4CC48D;--danger:#EE7B7B;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#11131B;--surface:#1A1D28;--ink:#E8EAF2;--muted:#9AA0B5;--line:#2E3243;--brand:#8E9DF2;--brand-ink:#11131B;--ok:#4CC48D;--danger:#EE7B7B;color-scheme:dark}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Figtree,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+h1,h2{font-family:"Bricolage Grotesque",Figtree,system-ui,sans-serif;margin:0;line-height:1.15}
+.wrap{max-width:520px;margin:0 auto;padding:22px 16px 40px}
+.cab{background:var(--brand);color:var(--brand-ink);border-radius:20px;padding:22px 20px;margin-bottom:16px}
+.cab .igreja{margin:0 0 6px;font-weight:600;opacity:.9;font-size:.9rem}
+.cab h1{font-size:1.9rem}
+.cab p{margin:8px 0 0;opacity:.92}
+form,.ok{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:20px;display:grid;gap:16px}
+label{display:grid;gap:6px;font-weight:600}
+.opc{font-weight:400;color:var(--muted);font-size:.85rem}
+input,select{font:inherit;color:inherit;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 13px;width:100%;min-height:48px}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+fieldset{border:0;padding:0;margin:0;display:grid;gap:8px}
+legend{font-weight:600;margin-bottom:6px}
+.rad{display:flex;gap:10px}
+.rad label{flex:1;display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:12px;padding:12px;font-weight:600;cursor:pointer}
+.rad input{width:auto;min-height:0}
+.chk{display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:.92rem;color:var(--muted)}
+.chk input{width:22px;height:22px;min-height:0;flex:none;margin-top:1px}
+button{font:inherit;font-weight:700;border:0;border-radius:14px;padding:15px;background:var(--brand);color:var(--brand-ink);cursor:pointer;font-size:1.05rem}
+button:disabled{opacity:.6}
+.erro{background:color-mix(in srgb,var(--danger) 12%,var(--surface));color:var(--danger);border-radius:12px;padding:10px 12px;margin:0;font-weight:600}
+.hp{position:absolute;left:-5000px;width:1px;height:1px;overflow:hidden}
+.ok{text-align:center;justify-items:center;padding:34px 20px}
+.ok .ic{width:70px;height:70px;border-radius:50%;background:color-mix(in srgb,var(--ok) 15%,var(--surface));color:var(--ok);display:grid;place-items:center;font-size:2rem}
+.ok h2{font-size:1.6rem}
+.ok p{margin:0;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="cab"><p class="igreja">Assembleia de Deus Vila Alzira · Lutécia</p><h1>Seja bem-vindo!</h1><p>Que alegria ter você conosco. Deixe seu contato para a gente te acompanhar.</p></header>
+  <form id="form" novalidate>
+    <label>Nome completo<input name="nome" autocomplete="name" required maxlength="100"></label>
+    <label>Telefone (WhatsApp)<input id="fone" name="fone" type="tel" inputmode="tel" autocomplete="tel" placeholder="(11) 90000-0000" required maxlength="20"></label>
+    <label>Data de nascimento <span class="opc">para lembrarmos do seu aniversário</span><input name="nasc" type="date" autocomplete="bday"></label>
+    <label>Em qual culto você veio?<select id="culto" name="culto"></select></label>
+    <label id="lbOutra" hidden>Data do culto<input id="cultoOutra" name="cultoOutra" type="date"></label>
+    <fieldset><legend>Alguém te convidou?</legend><div class="rad"><label><input type="radio" name="trouxe" value="sim"> Sim</label><label><input type="radio" name="trouxe" value="nao" checked> Não</label></div></fieldset>
+    <label id="lbQuem" hidden>Nome de quem te convidou<input id="quem" name="quem" maxlength="100"></label>
+    <div class="hp" aria-hidden="true"><label>Site<input name="site" tabindex="-1" autocomplete="off"></label></div>
+    <label class="chk"><input type="checkbox" name="lgpd"> Autorizo a igreja a guardar meus dados e entrar em contato comigo pelo WhatsApp.</label>
+    <p id="erro" class="erro" role="alert" hidden></p>
+    <button type="submit">Enviar</button>
+  </form>
+  <section id="ok" class="ok" hidden><div class="ic" aria-hidden="true">✓</div><h2>Obrigado, <span id="okNome"></span>!</h2><p>Recebemos seu contato. Que Deus te abençoe e volte sempre!</p><p class="igreja" style="font-weight:600">Assembleia de Deus Vila Alzira · Lutécia</p></section>
+</div>
+<script>
+(function(){
+"use strict";
+const FB_CONFIG={apiKey:"AIzaSyAjK2jhmt10joTSFT6f6t-V23k_fZp1XUI",authDomain:"acompanhamento-membros.firebaseapp.com",projectId:"acompanhamento-membros",storageBucket:"acompanhamento-membros.firebasestorage.app",messagingSenderId:"127677935199",appId:"1:127677935199:web:a519dcefa289b894dfb5ea"};
+const $=s=>document.querySelector(s);
+const pad=n=>String(n).padStart(2,"0");
+const iso=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const DIAS=["Domingo","Segunda","Terça","Quarta","Quinta","Sexta","Sábado"];
+const fmt=s=>s.slice(8,10)+"/"+s.slice(5,7);
+const soDig=s=>String(s||"").replace(/[^0-9]/g,"");
+function fone(v){const d=soDig(v);if(d.length===11)return `(${d.slice(0,2)}) ${d.slice(2,7)}-${d.slice(7)}`;if(d.length===10)return `(${d.slice(0,2)}) ${d.slice(2,6)}-${d.slice(6)}`;return String(v||"").trim()}
+function cultos(){const out=[];const d=new Date();d.setHours(0,0,0,0);for(let i=0;out.length<3&&i<30;i++){const x=new Date(d);x.setDate(d.getDate()-i);if(x.getDay()===0||x.getDay()===3)out.push(iso(x))}return out}
+const tipo=s=>{const w=new Date(s+"T00:00:00").getDay();return w===0?"domingo":w===3?"quarta":"outro"};
+let db=null;
+function init(){
+  const cs=cultos(),h=iso(new Date());
+  $("#culto").innerHTML=cs.map((d,i)=>`<option value="${d}">${d===h?"Hoje · ":""}${DIAS[new Date(d+"T00:00:00").getDay()]}, ${fmt(d)}</option>`).join("")+`<option value="outra">Outro dia…</option>`;
+  $("#culto").addEventListener("change",()=>{const o=$("#culto").value==="outra";$("#lbOutra").hidden=!o;$("#cultoOutra").required=o});
+  document.querySelectorAll("input[name=trouxe]").forEach(r=>r.addEventListener("change",()=>{const s=document.querySelector("input[name=trouxe]:checked").value==="sim";$("#lbQuem").hidden=!s;$("#quem").required=s}));
+  $("#fone").addEventListener("blur",e=>{e.target.value=fone(e.target.value)});
+  if(!window.firebase){erro("Não foi possível carregar. Verifique a internet e recarregue a página.");return}
+  try{firebase.initializeApp(FB_CONFIG);db=firebase.firestore();
+    db.collection("visitantes_cfg").doc("geral").get().then(x=>{if(x.exists&&x.data().igreja)document.querySelectorAll(".igreja").forEach(e=>e.textContent=x.data().igreja)}).catch(()=>{})}catch(e){console.error(e)}
+  $("#form").addEventListener("submit",enviar);
+}
+function erro(t){const e=$("#erro");e.textContent=t;e.hidden=!t}
+async function enviar(ev){
+  ev.preventDefault();erro("");const f=ev.target,E=f.elements;
+  if(E.site.value)return; // proteção contra robôs
+  let data=E.culto.value;if(data==="outra")data=E.cultoOutra.value;
+  const nome=E.nome.value.trim().replace(/ +/g," "),tel=fone(E.fone.value);
+  if(nome.length<2){erro("Digite seu nome completo.");E.nome.focus();return}
+  if(soDig(tel).length<10){erro("Digite um telefone com DDD.");E.fone.focus();return}
+  if(!data){erro("Escolha a data do culto.");return}
+  if(!E.lgpd.checked){erro("Para continuar, marque a autorização de contato.");E.lgpd.focus();return}
+  const trouxe=document.querySelector("input[name=trouxe]:checked");
+  const doc={nome:nome.slice(0,100),telefone:tel.slice(0,30),nascimento:E.nasc.value||"",cultoData:data,cultoTipo:tipo(data),trazidoPor:trouxe&&trouxe.value==="sim"?E.quem.value.trim().slice(0,100):"",origem:"qrcode",consentimento:true,criadoEm:new Date().toISOString()};
+  const b=f.querySelector("button[type=submit]");b.disabled=true;b.textContent="Enviando…";
+  try{await db.collection("visitantes").doc().set(doc);$("#form").hidden=true;$("#ok").hidden=false;$("#okNome").textContent=nome.split(" ")[0];window.scrollTo(0,0)}
+  catch(e){console.error(e);erro("Não foi possível enviar agora. Tente de novo em instantes.");b.disabled=false;b.textContent="Enviar"}
+}
+init();
+})();
+
+</script>
+</body>
+</html>
