@@ -289,6 +289,19 @@ h4{margin:0 0 6px;font-size:.95rem}
 .mini.ok{background:color-mix(in srgb,var(--part) 15%,var(--surface));color:var(--part)}
 .mini.vis{background:color-mix(in srgb,var(--conn) 15%,var(--surface));color:var(--conn)}
 .mes-t{margin:18px 0 8px;font-size:1.05rem}
+.tema-chip{font-size:.8rem;font-weight:600;color:var(--brand)}
+.tema-chip.falta{color:var(--cuid);font-style:italic;font-weight:500}
+.tema-card{margin-bottom:14px}
+section.tema-card{border:2px solid color-mix(in srgb,var(--brand) 35%,var(--line));background:color-mix(in srgb,var(--brand) 6%,var(--surface))}
+.tema-h{display:flex;gap:12px;align-items:center}
+.tema-ic{font-size:1.6rem}
+.tema-h h3{margin:2px 0 0;font-size:1.2rem}
+.tema-v{margin:10px 0 0;font-weight:600}
+.tema-o{margin:6px 0 0;white-space:pre-wrap;color:var(--muted)}
+.prog-l{display:grid;grid-template-columns:110px 1fr;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.prog-l:first-of-type{border-top:0}
+
+.orf{border-color:color-mix(in srgb,var(--cuid) 55%,var(--line));background:color-mix(in srgb,var(--cuid) 8%,var(--surface));margin-bottom:14px}
 .escs{display:grid;gap:2px;margin:2px 0 4px}
 .esc-l{display:flex;gap:6px;font-size:.84rem;color:var(--muted);align-items:baseline;min-width:0}
 .esc-l .esc-s{flex:none;min-width:0;max-width:48%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -306,6 +319,8 @@ h4{margin:0 0 6px;font-size:.95rem}
 .ok-n{background:color-mix(in srgb,var(--part) 12%,var(--surface));border-color:color-mix(in srgb,var(--part) 40%,var(--line))}
 .pres-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
 .pres-top .count{font-weight:700;font-size:1.05rem}
+.pres-q{flex:1 1 220px;max-width:420px;margin-left:auto}
+@media (max-width:600px){.pres-q{order:3;max-width:none;flex-basis:100%}}
 .chks{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
 .chk{display:flex;align-items:center;gap:10px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);cursor:pointer;text-align:left;font:inherit;color:inherit;min-height:52px}
 .chk .t{font-weight:600;flex:1;min-width:0}
@@ -357,9 +372,10 @@ h4{margin:0 0 6px;font-size:.95rem}
       <p id="usr"></p>
     </div>
     <nav class="tabs" aria-label="Seções">
-      <a href="#domingos">Domingos</a>
+      <a href="#domingos">Aulas</a>
       <a href="#escala">Escala</a>
       <a href="#preparo">Preparo</a>
+      <a href="#temas">Temas</a>
       <a href="#indicadores">Indicadores</a>
       <a href="#alunos">Alunos</a>
       <a href="#salas">Salas</a>
@@ -381,7 +397,7 @@ let db=null,meuEmail="",meuNome="",meuId="",souAdmin=false;
 let salas=[],aulas=[],alunos=[],membrosNomes=[],membrosDir=[];
 const loaded={s:false,a:false,l:false};
 let view="domingos";
-const st={sala:"",dia:"",diaAba:"presenca",periodo:"mes",ref:new Date().toISOString().slice(0,7),resDirty:false,respDirty:false,tri:triAtual(),prepFiltro:"proximas",prepProf:"",presData:"",presSala:"",presBusca:"",pres:null,alBusca:"",alSala:""};
+const st={tipoDia:"domingo",sala:"",dia:"",diaAba:"presenca",periodo:"mes",ref:new Date().toISOString().slice(0,7),resDirty:false,respDirty:false,tri:triAtual(),prepFiltro:"proximas",prepProf:"",presData:"",presSala:"",presBusca:"",pres:null,alBusca:"",alSala:""};
 
 /* ---------- utilidades ---------- */
 const $=s=>document.querySelector(s);
@@ -401,7 +417,7 @@ function triAtual(d){d=d||new Date();return d.getFullYear()+"-T"+(Math.floor(d.g
 function triRange(t){const y=+t.slice(0,4),q=+t.slice(6);const m0=(q-1)*3;return [new Date(y,m0,1),new Date(y,m0+3,0)]}
 function triLabel(t){return t.slice(6)+"º trimestre de "+t.slice(0,4)}
 function triOpts(){const out=[];const base=new Date();base.setDate(1);base.setMonth(base.getMonth()-3);for(let i=0;i<4;i++){const d=new Date(base.getFullYear(),base.getMonth()+i*3,1);out.push(triAtual(d))}if(!out.includes(st.tri))out.unshift(st.tri);return out}
-function domingos(t){const [a,b]=triRange(t);const out=[];const d=new Date(a);while(d.getDay()!==0)d.setDate(d.getDate()+1);while(d<=b){out.push(iso(d));d.setDate(d.getDate()+7)}return out}
+function domingos(t,w){w=w==null?0:w;const [a,b]=triRange(t);const out=[];const d=new Date(a);while(d.getDay()!==w)d.setDate(d.getDate()+1);while(d<=b){out.push(iso(d));d.setDate(d.getDate()+7)}return out}
 const salaNome=id=>(salas.find(s=>s.id===id)||{}).nome||"Sala removida";
 const salasOrd=()=>salas.slice().sort((a,b)=>(a.ordem??99)-(b.ordem??99)||byNome(a,b));
 const aulaId=(data,salaId)=>data+"_"+salaId;
@@ -419,7 +435,7 @@ function baixarBlob(blob,nome){const u=URL.createObjectURL(blob);const a=documen
 async function copiar(t){try{await navigator.clipboard.writeText(t);toast("Copiado")}catch(_){const ta=document.createElement("textarea");ta.value=t;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();try{document.execCommand("copy");toast("Copiado")}catch(e){toast("Não foi possível copiar.")}ta.remove()}}
 
 /* ---------- roteamento ---------- */
-const VIEWS=["domingos","dia","escala","preparo","presenca","indicadores","alunos","salas"];
+const VIEWS=["domingos","dia","escala","preparo","presenca","temas","indicadores","alunos","salas"];
 function route(){const h=(location.hash||"").slice(1);view=VIEWS.includes(h)?h:"domingos";if(view==="dia"&&!st.dia)view="domingos";st.resDirty=false;st.respDirty=false;
   document.querySelectorAll(".tabs a").forEach(a=>{if(a.getAttribute("href")==="#"+(view==="dia"?"domingos":view))a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
   render();window.scrollTo(0,0)}
@@ -428,24 +444,26 @@ function render(){
   if(!db)return;
   const app=$("#app");
   const semSala=!salas.length&&view!=="salas"?`<div class="notice">Nenhuma sala cadastrada ainda. ${podeGerir()?`<a href="#salas">Cadastre as salas</a> para montar a escala.`:"Peça ao administrador para cadastrar as salas."}</div>`:"";
-  if(view==="domingos")app.innerHTML=semSala+vDomingos();
+  const orf=(view==="escala"||view==="domingos"||view==="salas")?avisoOrfaos():"";
+  if(view==="domingos")app.innerHTML=semSala+orf+vDomingos();
   if(view==="dia")app.innerHTML=semSala+vDia();
-  if(view==="escala")app.innerHTML=semSala+vEscala();
+  if(view==="escala")app.innerHTML=semSala+orf+vEscala();
   if(view==="preparo")app.innerHTML=semSala+vPreparo();
+  if(view==="temas")app.innerHTML=vTemas();
   if(view==="presenca"){app.innerHTML=semSala+vPresenca();lPresenca()}
   if(view==="indicadores")app.innerHTML=semSala+vIndicadores();
   if(view==="alunos"){app.innerHTML=vAlunos();lAlunos()}
-  if(view==="salas")app.innerHTML=vSalas();
+  if(view==="salas")app.innerHTML=orf+vSalas();
 }
 
 /* ---------- escala ---------- */
 function vEscala(){
-  const ds=domingos(st.tri),ss=salasOrd();
+  const ds=domingos(st.tri,DOW()),ss=salasDoTipo();
   const cel=(d,s)=>{const a=aulaDe(d,s.id);if(!a||!a.professor)return `<button class="esc-cel vazio" data-aula="${d}|${s.id}">${souAdmin?"+ Escalar":"—"}</button>`;
     const pr=a.preparo&&a.preparo.status==="pronto";
     return `<button class="esc-cel" data-aula="${d}|${s.id}"><b>${esc(a.professor)}</b>${a.licaoNum||a.licao?`<span>${a.licaoNum?"Lição "+esc(a.licaoNum):""}${a.licaoNum&&a.licao?" · ":""}${esc(a.licao||"")}</span>`:""}<span class="chip ${pr?"c-ok":"c-pend"}"><span class="dot"></span>${pr?"Aula preparada":"Preparo pendente"}</span></button>`};
-  return `<div class="view-title"><div><h2>Escala de professores</h2><p class="sub">${triLabel(st.tri)} · ${ds.length} domingos</p></div><div style="display:flex;gap:8px;flex-wrap:wrap">${triSel()}${souAdmin?`<button class="btn" data-act="importar-escala">Importar escala</button>`:""}<button class="btn" data-act="copiar-escala">Copiar para WhatsApp</button></div></div>
-  ${ss.length?`<div class="scroll rows" style="padding:0"><table class="tbl esc"><thead><tr><th>Domingo</th>${ss.map(s=>`<th>${esc(s.nome)}</th>`).join("")}</tr></thead><tbody>${ds.map(d=>`<tr class="${d<hoje()?"passado":""}"><td><b>${fmtC(d)}</b>${d===proxDomingo()?`<div class="hint">próximo</div>`:""}</td>${ss.map(s=>`<td>${cel(d,s)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`:""}`;
+  return `<div class="view-title"><div><h2>Escala de professores${ehQuarta()?" · Quarta":""}</h2><p class="sub">${triLabel(st.tri)} · ${ds.length} ${ehQuarta()?"quartas":"domingos"}</p></div><div style="display:flex;gap:8px;flex-wrap:wrap">${seletorTipo()}${triSel()}${souAdmin?`<button class="btn" data-act="importar-escala">Importar escala</button>`:""}<button class="btn" data-act="copiar-escala">Copiar para WhatsApp</button></div></div>
+  ${ss.length?`<div class="scroll rows" style="padding:0"><table class="tbl esc"><thead><tr><th>Domingo</th>${ss.map(s=>`<th>${esc(s.nome)}</th>`).join("")}</tr></thead><tbody>${ds.map(d=>`<tr class="${d<hoje()?"passado":""}"><td><b>${fmtC(d)}</b>${d===proxDia(DOW())?`<div class="hint">próximo</div>`:""}</td>${ss.map(s=>`<td>${cel(d,s)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`:""}`;
 }
 function proxDomingo(){const d=new Date();while(d.getDay()!==0)d.setDate(d.getDate()+1);return iso(d)}
 function profsConhecidos(){return [...new Set([...equipe.map(e=>e.nome),...aulas.map(a=>a.professor).filter(Boolean),...membrosNomes])].sort((a,b)=>a.localeCompare(b,"pt-BR"))}
@@ -466,7 +484,7 @@ function dlgAula(data,salaId){
   if(!d.open)d.showModal();
 }
 function textoEscala(){
-  const ds=domingos(st.tri),ss=salasOrd();const L=[`*Escala EBD · ${triLabel(st.tri)}*`];
+  const ds=domingos(st.tri,DOW()),ss=salasDoTipo();const L=[`*Escala ${ehQuarta()?"Kids · Quarta":"EBD"} · ${triLabel(st.tri)}*`];
   ds.forEach(d=>{const linhas=ss.map(s=>{const a=aulaDe(d,s.id);return a&&a.professor?`• ${s.nome}: ${a.professor}${a.licaoNum?" (Lição "+a.licaoNum+")":""}`:null}).filter(Boolean);if(linhas.length)L.push("",`*${fmt(d)}*`,...linhas)});
   return L.join(String.fromCharCode(10));
 }
@@ -580,51 +598,59 @@ async function salvarPresenca(){
 async function novoAluno(dados){const ref=db.collection("ebd_alunos").doc();const ok=await gravar(()=>ref.set({...dados,criadoEm:new Date().toISOString(),criadoPor:meuEmail}));return ok?ref.id:null}
 
 /* ---------- domingos: o dia a dia da EBD ---------- */
+const DIAS=["Domingo","Segunda","Terça","Quarta","Quinta","Sexta","Sábado"];
 const MESES=["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
 let equipe=[];
 const cacheFotos={};
 const alunoPorId=id=>alunos.find(x=>x.id===id);
-function domingosDe(per,ref){const out=[];const y=+ref.slice(0,4);const m0=per==="ano"?0:+ref.slice(5,7)-1,m1=per==="ano"?11:m0;const d=new Date(y,m0,1);while(d.getDay()!==0)d.setDate(d.getDate()+1);while(d.getFullYear()===y&&d.getMonth()<=m1){out.push(iso(d));d.setDate(d.getDate()+7)}return out}
+const DOW=()=>st.tipoDia==="quarta"?3:0;
+const ehQuarta=()=>st.tipoDia==="quarta";
+function proxDia(w){const d=new Date();while(d.getDay()!==w)d.setDate(d.getDate()+1);return iso(d)}
+function salasDoTipo(){const ss=salasOrd();if(!ehQuarta())return ss;const k=ss.filter(x=>temIdades(x));return k.length?k:ss}
+function domingosDe(per,ref,w){w=w==null?DOW():w;const out=[];const y=+ref.slice(0,4);const m0=per==="ano"?0:+ref.slice(5,7)-1,m1=per==="ano"?11:m0;const d=new Date(y,m0,1);while(d.getDay()!==w)d.setDate(d.getDate()+1);while(d.getFullYear()===y&&d.getMonth()<=m1){out.push(iso(d));d.setDate(d.getDate()+7)}return out}
 function contaDia(a){const pres=(a&&a.presentes)||[];let vis=0;pres.forEach(id=>{const x=alunoPorId(id);if(x&&x.visitante)vis++});return {alunos:pres.length-vis,vis,total:pres.length}}
-function garantirSala(){const ss=salasOrd();if(!st.sala||!salas.some(s=>s.id===st.sala))st.sala=ss[0]?ss[0].id:""}
-const salaSel=()=>salas.length?`<select data-salasel aria-label="Sala" style="width:auto">${salasOrd().map(s=>`<option value="${s.id}" ${s.id===st.sala?"selected":""}>${esc(s.nome)}</option>`).join("")}</select>`:"";
-const diaLongo=d=>`Domingo, ${+d.slice(8,10)} de ${MESES[+d.slice(5,7)-1].toLowerCase()} de ${d.slice(0,4)}`;
+function garantirSala(){const ss=salasDoTipo();if(st.sala&&!ss.some(x=>x.id===st.sala))st.sala="";if(!st.sala||!salas.some(s=>s.id===st.sala))st.sala=ss[0]?ss[0].id:""}
+const salaSel=()=>salas.length?`<select data-salasel aria-label="Sala" style="width:auto">${salasDoTipo().map(s=>`<option value="${s.id}" ${s.id===st.sala?"selected":""}>${esc(s.nome)}</option>`).join("")}</select>`:"";
+const diaLongo=d=>`${dt(d).getDay()===3?"Quarta-feira":dt(d).getDay()===0?"Domingo":DIAS[dt(d).getDay()]}, ${+d.slice(8,10)} de ${MESES[+d.slice(5,7)-1].toLowerCase()} de ${d.slice(0,4)}`;
 async function salvarDia(campos,ok){return gravar(()=>db.collection("ebd_aulas").doc(aulaId(st.dia,st.sala)).set({data:st.dia,salaId:st.sala,tri:triAtual(dt(st.dia)),...campos},{merge:true}),ok)}
 function grafMes(ds){const vals=ds.map(d=>({d,...contaDia(aulaDe(d,st.sala))}));if(!vals.some(v=>v.total))return "";const max=Math.max(...vals.map(v=>v.total),1);
   return `<section class="panel" style="margin-bottom:14px"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px"><h3 style="margin:0">Presença no mês</h3><span class="leg"><i class="lg a"></i>Alunos <i class="lg v"></i>Visitantes</span></div>
   <div class="bars" role="img" aria-label="Presentes por domingo">${vals.map(v=>`<div class="bar-col" title="${fmt(v.d)}: ${v.alunos} alunos e ${v.vis} visitantes"><span class="bar-v">${v.total||""}</span><span class="stack" style="height:${v.total/max*100}%"><span class="sv" style="flex:${v.vis}"></span><span class="sa" style="flex:${v.alunos}"></span></span><span class="bar-l">${fmtC(v.d)}</span></div>`).join("")}</div></section>`}
 function escaladosDia(d){
-  const ss=salasOrd();const sel=ss.filter(x=>x.id===st.sala),out=ss.filter(x=>x.id!==st.sala);
+  const ss=salasDoTipo();const sel=ss.filter(x=>x.id===st.sala),out=ss.filter(x=>x.id!==st.sala);
   return [...sel,...out].map(sl=>{const a=aulaDe(d,sl.id);const p=a&&a.professor;
     return `<span class="esc-l ${sl.id===st.sala?"sel":""}"><span class="esc-s">${esc(sl.nome)}</span><span class="${p?"":"falta"}">${p?esc(p)+(a.licaoNum?` <span class="hint">· Lição ${esc(a.licaoNum)}</span>`:""):"a definir"}</span></span>`}).join("");
 }
 function vDomingos(){
-  garantirSala();const ds=domingosDe(st.periodo,st.ref),h=hoje(),px=proxDomingo();
+  garantirSala();const ds=domingosDe(st.periodo,st.ref),h=hoje(),px=proxDia(DOW());
   const tit=st.periodo==="ano"?st.ref.slice(0,4):MESES[+st.ref.slice(5,7)-1]+" de "+st.ref.slice(0,4);
   const card=d=>{const a=aulaDe(d,st.sala),c=contaDia(a),r=a&&a.resumo&&(a.resumo.tema||a.resumo.versiculo),resp=a&&(a.responsaveis||[]).length,fot=(a&&a.fotosQtd)||0,feito=c.total>0;
-    return `<button class="dom ${d===px?"prox":""} ${d<h&&!feito?"pend":""}" data-dia="${d}"><span class="dom-d"><b>${d.slice(8,10)}</b><span>${MESES[+d.slice(5,7)-1].slice(0,3)}</span></span><span class="dom-i"><span class="t">${d===h?"Hoje":d===px?"Próximo domingo":fmt(d)}</span><span class="escs">${escaladosDia(d)}</span><span class="dom-chips"><span class="mini ${feito?"ok":""}">${feito?`${c.alunos} ${c.alunos===1?"aluno":"alunos"}${c.vis?" · "+c.vis+" visit.":""}`:"Chamada"}</span><span class="mini ${r?"ok":""}">Resumo</span><span class="mini ${resp?"ok":""}">Responsáveis</span><span class="mini ${fot?"ok":""}">${fot?fot+" fotos":"Fotos"}</span></span></span></button>`};
+    return `<button class="dom ${d===px?"prox":""} ${d<h&&!feito?"pend":""}" data-dia="${d}"><span class="dom-d"><b>${d.slice(8,10)}</b><span>${MESES[+d.slice(5,7)-1].slice(0,3)}</span></span><span class="dom-i"><span class="t">${d===h?"Hoje":d===px?(ehQuarta()?"Próxima quarta":"Próximo domingo"):fmt(d)}</span>${ehQuarta()?temaChip(d):""}<span class="escs">${escaladosDia(d)}</span><span class="dom-chips"><span class="mini ${feito?"ok":""}">${feito?`${c.alunos} ${c.alunos===1?"aluno":"alunos"}${c.vis?" · "+c.vis+" visit.":""}`:"Chamada"}</span><span class="mini ${r?"ok":""}">Resumo</span><span class="mini ${resp?"ok":""}">Responsáveis</span><span class="mini ${fot?"ok":""}">${fot?fot+" fotos":"Fotos"}</span></span></span></button>`};
   const corpo=st.periodo==="ano"?[...Array(12).keys()].map(m=>{const dm=ds.filter(d=>+d.slice(5,7)===m+1);return `<h3 class="mes-t">${MESES[m]}</h3><div class="doms">${dm.map(card).join("")}</div>`}).join(""):`<div class="doms">${ds.map(card).join("")}</div>`;
-  return `<div class="view-title"><div><h2>Domingos</h2><p class="sub">Toque no domingo para fazer a chamada e o registro da aula</p></div><div class="mes-nav"><button class="btn sm" data-ref="-1" aria-label="Anterior">‹</button><b>${tit}</b><button class="btn sm" data-ref="1" aria-label="Próximo">›</button></div></div>
-  <div class="toolbar">${salaSel()}<div class="seg" role="group" aria-label="Período"><button data-per="mes" aria-pressed="${st.periodo==="mes"}">Mês</button><button data-per="ano" aria-pressed="${st.periodo==="ano"}">Ano</button></div></div>
+  return `<div class="view-title"><div><h2>${ehQuarta()?"Kids · Culto de quarta":"EBD · Domingos"}</h2><p class="sub">Toque no dia para fazer a chamada e o registro da aula</p></div><div class="mes-nav"><button class="btn sm" data-ref="-1" aria-label="Anterior">‹</button><b>${tit}</b><button class="btn sm" data-ref="1" aria-label="Próximo">›</button></div></div>
+  <div class="toolbar">${seletorTipo()}${salaSel()}<div class="seg" role="group" aria-label="Período"><button data-per="mes" aria-pressed="${st.periodo==="mes"}">Mês</button><button data-per="ano" aria-pressed="${st.periodo==="ano"}">Ano</button></div></div>
   ${st.periodo==="mes"?grafMes(ds):""}${corpo}`;
 }
 const ABAS=[["presenca","Presença"],["resumo","Resumo da aula"],["responsaveis","Professores responsáveis"],["registro","Registro do dia"],["painel","Painel do dia"]];
 function statusAbas(a){const c=contaDia(a),r=a.resumo||{};return {presenca:c.total>0,resumo:!!(r.tema||r.versiculo),responsaveis:(a.responsaveis||[]).length>0,registro:(a.fotosQtd||0)>0}}
 function vDia(){
   garantirSala();const a=aulaDe(st.dia,st.sala)||{},stt=statusAbas(a),completo=stt.presenca&&stt.resumo&&stt.responsaveis&&stt.registro;
-  return `<div class="view-title"><div><a href="#domingos" class="lnk">‹ Domingos</a><h2 style="margin-top:4px">${diaLongo(st.dia)}</h2><p class="sub">${a.professor?"Na escala: "+esc(a.professor)+(a.licao?" · "+esc(a.licao):""):"Sem professor escalado"}</p></div>${salaSel()}</div>
+  return `<div class="view-title"><div><a href="#domingos" class="lnk">‹ ${dt(st.dia).getDay()===3?"Quartas":"Domingos"}</a><h2 style="margin-top:4px">${diaLongo(st.dia)}</h2><p class="sub">${a.professor?"Na escala: "+esc(a.professor)+(a.licao?" · "+esc(a.licao):""):"Sem professor escalado"}</p></div>${salaSel()}</div>
   ${completo&&st.diaAba!=="painel"?`<div class="notice ok-n">Registro do dia completo. <button class="lnk" data-aba="painel">Ver o painel do dia</button></div>`:""}
+  ${dt(st.dia).getDay()===3?cardTema(st.dia):""}
   <div class="abas" role="tablist">${ABAS.map(([k,t])=>`<button role="tab" data-aba="${k}" aria-selected="${st.diaAba===k}">${stt[k]?'<span class="okk">✓</span> ':""}${t}</button>`).join("")}</div>
   <div id="abaC">${conteudoAba(a)}</div>`;
 }
+function renderAbaFoco(){const el=$("#abaC");if(!el){render();return}const ae=document.activeElement,foc=ae&&ae.id==="presQ",pos=foc?ae.selectionStart:0;el.innerHTML=conteudoAba(aulaDe(st.dia,st.sala)||{});if(foc){const i=$("#presQ");if(i){i.focus();try{i.setSelectionRange(pos,pos)}catch(_){}}}}
 function conteudoAba(a){if(st.diaAba==="resumo")return abaResumo(a);if(st.diaAba==="responsaveis")return abaResp(a);if(st.diaAba==="registro")return abaRegistro(a);if(st.diaAba==="painel")return abaPainel(a);return abaPresenca(a)}
 function abaPresenca(a){
   const pres=new Set(a.presentes||[]),c=contaDia(a);
-  const reg=alunos.filter(x=>x.salaId===st.sala&&!x.visitante).sort(byNome);
-  const vis=alunos.filter(x=>x.salaId===st.sala&&x.visitante).sort((p,q)=>(pres.has(q.id)-pres.has(p.id))||byNome(p,q));
+  const q=norm(st.presQ||"");const casa=x=>!q||norm(x.nome).includes(q);
+  const reg=alunos.filter(x=>x.salaId===st.sala&&!x.visitante&&casa(x)).sort(byNome);
+  const vis=alunos.filter(x=>x.salaId===st.sala&&x.visitante&&casa(x)).sort((p,q2)=>(pres.has(q2.id)-pres.has(p.id))||byNome(p,q2));
   const linha=x=>{const on=pres.has(x.id);return `<button class="chk ${on?"on":""}" data-chk="${x.id}" aria-pressed="${on}"><span class="box">${on?"✓":""}</span><span class="t">${esc(x.nome)}</span>${x.visitante?`<span class="mini vis">Visitante${x.idade?" · "+esc(x.idade)+" anos":""}</span>`:""}</button>`};
-  return `<div class="pres-top"><div class="count">${c.total} ${c.total===1?"presente":"presentes"}${c.vis?` <span class="hint">(${c.alunos} alunos + ${c.vis} visitantes)</span>`:""}</div><button class="btn pri" data-act="novo-visitante">+ Cadastrar visitante</button></div>
-  ${reg.length?`<div class="chks">${reg.map(linha).join("")}</div>`:`<div class="panel"><p class="empty">Nenhum aluno nesta sala. ${podeGerir()?`Cadastre em <a href="#alunos">Alunos</a>, onde também dá para trazer as crianças do cadastro de membros.`:"Peça ao administrador para cadastrar os alunos."}</p></div>`}
+  return `<div class="pres-top"><div class="count">${c.total} ${c.total===1?"presente":"presentes"}${c.vis?` <span class="hint">(${c.alunos} alunos + ${c.vis} visitantes)</span>`:""}</div><input type="search" id="presQ" class="pres-q" placeholder="Pesquisar nome…" value="${esc(st.presQ||"")}" aria-label="Pesquisar nome" autocomplete="off"><button class="btn pri" data-act="novo-visitante">+ Cadastrar visitante</button></div>
+  ${q&&!reg.length&&!vis.length?`<div class="panel"><p class="empty">Nenhum nome encontrado com “${esc(st.presQ)}”. Se for alguém novo, use <b>+ Cadastrar visitante</b>.</p></div>`:reg.length?`<div class="chks">${reg.map(linha).join("")}</div>`:q?"":`<div class="panel"><p class="empty">Nenhum aluno nesta sala. ${podeGerir()?`Cadastre em <a href="#alunos">Alunos</a>, onde também dá para trazer as crianças do cadastro de membros.`:"Peça ao administrador para cadastrar os alunos."}</p></div>`}
   ${vis.length?`<h3 class="sec-t">Visitantes</h3><div class="chks">${vis.map(linha).join("")}</div>`:""}
   <p class="hint" style="margin-top:10px">Toque no nome de quem esteve presente. Salva na hora.</p>`;
 }
@@ -642,7 +668,7 @@ function dlgVisitante(){
   d.showModal();setTimeout(()=>d.querySelector("input").focus(),30);
 }
 function abaResumo(a){const r=a.resumo||{};return `<form id="fRes" class="panel" style="display:grid;gap:12px">
-  <label class="lbl2">Tema da aula<input name="tema" value="${esc(r.tema||a.tema||"")}" placeholder="Ex.: Davi e Golias"></label>
+  <label class="lbl2">Tema da aula<input name="tema" value="${esc(r.tema||a.tema||((temaDoDia(st.dia)||{}).titulo)||"")}" placeholder="Ex.: Davi e Golias"></label>
   <label class="lbl2">Versículo<input name="versiculo" value="${esc(r.versiculo||"")}" placeholder="Ex.: 1 Samuel 17:45"></label>
   <label class="lbl2">Como foi a aula <span class="hint">opcional</span><textarea name="texto" placeholder="Atividades, dinâmica, pedidos de oração…">${esc(r.texto||"")}</textarea></label>
   <div style="display:flex;justify-content:flex-end"><button class="btn pri" type="submit">Salvar resumo</button></div></form>`}
@@ -683,7 +709,7 @@ function abaPainel(a){
   <section class="panel"><h3>Aula</h3><p style="margin:0"><b>${esc(r.tema||a.tema||"Tema não informado")}</b></p>${r.versiculo?`<p class="sub" style="margin:4px 0 0">${esc(r.versiculo)}</p>`:""}${r.texto?`<p style="margin:8px 0 0;font-size:.92rem;white-space:pre-wrap">${esc(r.texto)}</p>`:""}<p class="hint" style="margin:8px 0 0">${fot} ${fot===1?"foto registrada":"fotos registradas"}</p></section>
   <section class="panel"><h3>Registro completo?</h3><ul class="plain chk-l">${itens.map(([t,k])=>`<li class="${stt[k]?"ok":""}"><button class="lnk" data-aba="${k}">${stt[k]?"✓":"○"} ${t}</button></li>`).join("")}</ul><button class="btn" data-act="copiar-dia" style="margin-top:10px">Copiar resumo para WhatsApp</button></section></div>`;
 }
-function textoDia(){const a=aulaDe(st.dia,st.sala)||{},c=contaDia(a),r=a.resumo||{};const L=[`*EBD · ${salaNome(st.sala)} · ${fmt(st.dia)}*`];
+function textoDia(){const a=aulaDe(st.dia,st.sala)||{},c=contaDia(a),r=a.resumo||{};const L=[`*${dt(st.dia).getDay()===3?"Kids · Culto de quarta":"EBD"} · ${salaNome(st.sala)} · ${fmt(st.dia)}*`];
   if(r.tema||a.tema)L.push(`📖 Tema: ${r.tema||a.tema}`);if(r.versiculo)L.push(`✝️ Versículo: ${r.versiculo}`);
   L.push(`👧 Alunos presentes: ${c.alunos}`,`👋 Visitantes: ${c.vis}`);if((a.responsaveis||[]).length)L.push(`🙋 Responsáveis: ${a.responsaveis.join(", ")}`);
   return L.join(String.fromCharCode(10))}
@@ -772,6 +798,53 @@ async function salvarEscalaImportada(btn){
   for(const x of iePend.ok){if(await gravar(()=>db.collection("ebd_aulas").doc(aulaId(x.data,iePend.sala)).set({data:x.data,salaId:iePend.sala,tri:iePend.tri,professor:x.professor,licaoNum:x.licaoNum,atualizadoEm:new Date().toISOString()},{merge:true})))n++;else break}
   toast(`${n} aulas salvas na escala`);st.tri=iePend.tri;iePend=null;$("#dlg").close();render();
 }
+
+/* ---------- recuperar escala/alunos de sala removida ---------- */
+function orfaos(){const ids=new Set(salas.map(x=>x.id));return {au:aulas.filter(a=>!ids.has(a.salaId)),al:alunos.filter(x=>x.salaId&&!ids.has(x.salaId))}}
+function avisoOrfaos(){
+  if(!salas.length||!podeGerir())return "";const {au,al}=orfaos();if(!au.length&&!al.length)return "";
+  const comProf=au.filter(a=>a.professor).sort((a,b)=>a.data.localeCompare(b.data));
+  const ex=comProf.slice(0,3).map(a=>`${fmtC(a.data)} ${esc(a.professor)}`).join(", ");
+  const sug=salasOrd().find(x=>x.adultos)||salasOrd()[salasOrd().length-1];
+  return `<section class="panel orf"><h3>Encontrei dados de uma sala que foi removida</h3>
+  <p class="sub" style="margin:0 0 10px">${au.length?`${au.length} ${au.length===1?"aula da escala":"aulas da escala"}${ex?` (ex.: ${ex}${comProf.length>3?"…":""})`:""}`:""}${au.length&&al.length?" e ":""}${al.length?`${al.length} ${al.length===1?"aluno":"alunos"}`:""} ficaram sem sala. Isso acontece quando uma sala é excluída e criada de novo. Escolha para qual sala mover:</p>
+  <div class="toolbar" style="margin:0"><select id="orfSala" style="width:auto">${salasOrd().map(x=>`<option value="${x.id}" ${sug&&x.id===sug.id?"selected":""}>${esc(x.nome)}</option>`).join("")}</select><button class="btn pri" data-act="recuperar">Mover para esta sala</button></div></section>`;
+}
+async function recuperarOrfaos(btn){
+  const dest=$("#orfSala").value;const {au,al}=orfaos();btn.disabled=true;btn.textContent="Movendo…";let n=0;
+  try{
+    for(const a of au){const {id,...dados}=a;const novo=aulaId(a.data,dest);const alvo=aulas.find(x=>x.id===novo);
+      const junto={...dados,salaId:dest};if(alvo){Object.keys(alvo).forEach(k=>{if(k!=="id"&&alvo[k]!==""&&alvo[k]!=null&&!(Array.isArray(alvo[k])&&!alvo[k].length))junto[k]=alvo[k]});junto.presentes=[...new Set([...(alvo.presentes||[]),...(a.presentes||[])])]}
+      await db.collection("ebd_aulas").doc(novo).set(junto);
+      try{const f=await db.collection("ebd_fotos").where("aulaId","==",id).get();for(const y of f.docs)await db.collection("ebd_fotos").doc(y.id).update({aulaId:novo,salaId:dest})}catch(e){console.warn(e)}
+      await db.collection("ebd_aulas").doc(id).delete();n++}
+    for(const x of al){await db.collection("ebd_alunos").doc(x.id).update({salaId:dest});n++}
+    toast(`Pronto: ${n} ${n===1?"registro movido":"registros movidos"} para ${salaNome(dest)}`);
+  }catch(e){console.error(e);toast("Parou no meio. Clique de novo para terminar.")}
+}
+
+/* ---------- kids de quarta: temas definidos pelo pastor ---------- */
+let temas=[],programa={};
+const temaPorId=id=>temas.find(t=>t.id===id);
+const temaDoDia=d=>{const p=programa[d];return p&&p.temaId?temaPorId(p.temaId):null};
+const seletorTipo=()=>`<div class="seg" role="group" aria-label="Culto"><button data-tipo="domingo" aria-pressed="${!ehQuarta()}">Domingo · EBD</button><button data-tipo="quarta" aria-pressed="${ehQuarta()}">Quarta · Kids</button></div>`;
+function temaChip(d){const t=temaDoDia(d);return `<span class="tema-chip ${t?"":"falta"}">📖 ${t?esc(t.titulo):"Tema a definir"}</span>`}
+function cardTema(d){const t=temaDoDia(d);
+  if(!t)return `<div class="notice tema-card">📖 <b>Tema do ensino:</b> ainda não definido pelo pastor para esta quarta.${souAdmin?` <a href="#temas">Definir tema</a>`:""}</div>`;
+  return `<section class="panel tema-card"><div class="tema-h"><span class="tema-ic" aria-hidden="true">📖</span><div><div class="hint">Tema do ensino definido pelo pastor</div><h3>${esc(t.titulo)}</h3></div></div>${t.versiculo?`<p class="tema-v">${esc(t.versiculo)}</p>`:""}${t.orientacao?`<p class="tema-o">${esc(t.orientacao)}</p>`:""}</section>`}
+function vTemas(){
+  const ano=st.ref.slice(0,4);const qs=domingosDe("mes",st.ref,3);
+  const usado=id=>Object.entries(programa).filter(([d,p])=>p.temaId===id).map(([d])=>d).sort();
+  return `<div class="view-title"><div><h2>Temas do Kids · Quarta</h2><p class="sub">O pastor define os temas e escolhe o de cada quarta. Os professores veem o tema ao abrir o dia.</p></div><div class="mes-nav"><button class="btn sm" data-tref="-1" aria-label="Mês anterior">‹</button><b>${MESES[+st.ref.slice(5,7)-1]} de ${ano}</b><button class="btn sm" data-tref="1" aria-label="Próximo mês">›</button></div></div>
+  <section class="panel"><h3>Programação das quartas</h3>${qs.map(d=>{const p=programa[d]||{};return `<div class="prog-l"><span class="prog-d"><b>${fmtC(d)}</b>${d===proxDia(3)?` <span class="mini ok">próxima</span>`:""}</span>${souAdmin?`<select data-prog="${d}" aria-label="Tema de ${fmt(d)}"><option value="">Tema a definir</option>${temas.slice().sort(byTit).map(t=>`<option value="${t.id}" ${p.temaId===t.id?"selected":""}>${esc(t.titulo)}</option>`).join("")}</select>`:`<span>${p.temaId&&temaPorId(p.temaId)?esc(temaPorId(p.temaId).titulo):`<span class="hint">a definir</span>`}</span>`}</div>`}).join("")}</section>
+  <section class="panel" style="margin-top:14px"><h3>Temas cadastrados</h3>
+  ${souAdmin?`<form id="fTema" class="form" style="margin-bottom:12px"><label>Tema<input name="titulo" required placeholder="Ex.: Fruto do Espírito"></label><label>Versículo base <span class="hint">opcional</span><input name="versiculo" placeholder="Ex.: Gálatas 5:22-23"></label><label class="full">Orientação para os professores <span class="hint">opcional</span><textarea name="orientacao" placeholder="O que ensinar, ideia de atividade…"></textarea></label><div class="full" style="display:flex;justify-content:flex-end"><button class="btn pri" type="submit">Adicionar tema</button></div></form>`:""}
+  ${temas.length?`<ul class="list">${temas.slice().sort(byTit).map(t=>{const u=usado(t.id);return `<li><div class="grow"><div class="t">${esc(t.titulo)}</div><div class="m">${t.versiculo?esc(t.versiculo)+" · ":""}${u.length?"Usado em "+u.map(fmtC).join(", "):"Ainda não usado"}</div></div>${souAdmin?`<button class="btn sm" data-ed-tema="${t.id}">Editar</button><button class="btn sm ghost danger" data-rm-tema="${t.id}">Remover</button>`:""}</li>`}).join("")}</ul>`:`<p class="empty">Nenhum tema cadastrado. ${souAdmin?"Comece com: Fruto do Espírito, Oração, O que é a Santa Ceia, Livros da Bíblia.":""}</p>`}</section>`;
+}
+const byTit=(a,b)=>(a.titulo||"").localeCompare(b.titulo||"","pt-BR");
+function dlgTema(id){const t=temaPorId(id);if(!t)return;const d=$("#dlg");
+  d.innerHTML=`<form id="fTemaEd"><div class="dlg-h"><h2>Editar tema</h2><button type="button" class="btn ghost sm" data-close>Fechar</button></div><div class="dlg-b"><div class="form"><label class="full">Tema<input name="titulo" required value="${esc(t.titulo)}"></label><label class="full">Versículo base<input name="versiculo" value="${esc(t.versiculo)}"></label><label class="full">Orientação para os professores<textarea name="orientacao">${esc(t.orientacao)}</textarea></label></div></div><div class="dlg-f"><button class="btn pri" type="submit">Salvar</button></div></form>`;
+  d.querySelector("#fTemaEd").addEventListener("submit",async ev=>{ev.preventDefault();const E=ev.target.elements;if(await gravar(()=>db.collection("ebd_temas").doc(id).update({titulo:E.titulo.value.trim(),versiculo:E.versiculo.value.trim(),orientacao:E.orientacao.value.trim()}),"Tema atualizado"))d.close()});d.showModal()}
 
 /* ---------- indicadores ---------- */
 function vIndicadores(){
@@ -865,7 +938,7 @@ async function carregarAcessos(){const el=$("#acList");if(!el)return;try{const x
 document.addEventListener("click",async ev=>{
   const im=ev.target.closest("[data-ver-foto]");if(im){verFoto(im.dataset.verFoto);return}
   const t=ev.target.closest("button,a");if(!t)return;const ds=t.dataset;
-  if(ds.dia){st.dia=ds.dia;st.diaAba="presenca";if(location.hash==="#dia")route();else location.hash="#dia";return}
+  if(ds.dia){st.dia=ds.dia;st.tipoDia=dt(ds.dia).getDay()===3?"quarta":"domingo";st.diaAba="presenca";st.presQ="";if(location.hash==="#dia")route();else location.hash="#dia";return}
   if(ds.aba){if((st.resDirty||st.respDirty)&&!(await confirmar("Há alterações não salvas nesta aba. Sair mesmo assim?","Sair",false)))return;st.resDirty=st.respDirty=false;st.diaAba=ds.aba;render();return}
   if(ds.ref){if(st.periodo==="ano"){st.ref=(+st.ref.slice(0,4)+(+ds.ref))+st.ref.slice(4)}else{const d=new Date(+st.ref.slice(0,4),+st.ref.slice(5,7)-1+(+ds.ref),1);st.ref=d.getFullYear()+"-"+pad(d.getMonth()+1)}render();return}
   if(ds.per){st.periodo=ds.per;render();return}
@@ -875,6 +948,11 @@ document.addEventListener("click",async ev=>{
   if(ds.rmFoto){if(!(await confirmar("Excluir esta foto?","Excluir")))return;const id=aulaId(st.dia,st.sala);if(await gravar(()=>db.collection("ebd_fotos").doc(ds.rmFoto).delete(),"Foto excluída")){cacheFotos[id]=(cacheFotos[id]||[]).filter(x=>x.id!==ds.rmFoto);await salvarDia({fotosQtd:cacheFotos[id].length});render()}return}
   if(ds.rmEquipe){if(await confirmar("Remover esta pessoa da equipe?","Remover"))await gravar(()=>db.collection("ebd_equipe").doc(ds.rmEquipe).delete(),"Removido da equipe");return}
   if(ds.act==="trazer-criancas"){dlgTrazer();return}
+  if(ds.tipo){st.tipoDia=ds.tipo;st.presQ="";render();return}
+  if(ds.tref){const d=new Date(+st.ref.slice(0,4),+st.ref.slice(5,7)-1+(+ds.tref),1);st.ref=d.getFullYear()+"-"+pad(d.getMonth()+1);render();return}
+  if(ds.edTema){dlgTema(ds.edTema);return}
+  if(ds.rmTema){if(await confirmar("Remover este tema? As quartas que usam este tema ficam sem tema.","Remover"))await gravar(()=>db.collection("ebd_temas").doc(ds.rmTema).delete(),"Tema removido");return}
+  if(ds.act==="recuperar"){recuperarOrfaos(t);return}
   if(ds.act==="reorganizar"){reorganizar();return}
   if(ds.editarSala){dlgSala(ds.editarSala);return}
   if(ds.close!==undefined){$("#dlg").close();return}
@@ -905,12 +983,13 @@ document.addEventListener("click",async ev=>{
     await gravar(()=>db.collection("ebd_alunos").doc(x.id).set({revistas:{[st.tri]:up}},{merge:true}));return}
   if(ds.verAluno){dlgAluno(ds.verAluno);return}
   if(ds.rmAluno){if(await confirmar("Excluir este aluno? As presenças registradas continuam nos números antigos.","Excluir")){if(await gravar(()=>db.collection("ebd_alunos").doc(ds.rmAluno).delete(),"Aluno excluído"))$("#dlg").close()}return}
-  if(ds.rmSala){if(await confirmar("Remover esta sala? A escala e os alunos dela ficam sem sala.","Remover"))await gravar(()=>db.collection("ebd_salas").doc(ds.rmSala).delete(),"Sala removida");return}
+  if(ds.rmSala){if(await confirmar("Remover esta sala? A escala e os alunos dela ficam sem sala. Para só mudar o nome, use Editar.","Remover"))await gravar(()=>db.collection("ebd_salas").doc(ds.rmSala).delete(),"Sala removida");return}
   if(ds.rmEbd){if(await confirmar(`Tirar ${ds.rmEbd} da EBD?`,"Tirar")){const r=db.collection("acessos").doc(ds.rmEbd);if(await gravar(()=>ds.soEbd?r.delete():r.update({ebd:false}),"Acesso à EBD removido"))carregarAcessos()}return}
 });
 document.addEventListener("change",ev=>{
   const e=ev.target;
-  if(e.matches("select[data-salasel]")){st.sala=e.value;st.resDirty=st.respDirty=false;render();return}
+  if(e.matches("select[data-prog]")){const d=e.dataset.prog;gravar(()=>db.collection("ebd_programa").doc(d).set({temaId:e.value,definidoPor:meuEmail,em:new Date().toISOString()}),e.value?"Tema definido para "+fmt(d):"Tema removido de "+fmt(d));return}
+  if(e.matches("select[data-salasel]")){st.presQ="";st.sala=e.value;st.resDirty=st.respDirty=false;render();return}
   if(e.id==="fFotos"){enviarFotos([...e.files]);return}
   if(e.name==="resp"){e.closest(".opt").classList.toggle("on",e.checked);st.respDirty=true;return}
   if(e.name==="kid"){e.closest(".opt").classList.toggle("on",e.checked);return}
@@ -921,6 +1000,7 @@ document.addEventListener("change",ev=>{
   if(e.matches("select[data-alsala]")){st.alSala=e.value;lAlunos();return}
 });
 document.addEventListener("input",ev=>{
+  if(ev.target.id==="presQ"){st.presQ=ev.target.value;renderAbaFoco();return}
   if(ev.target.form&&ev.target.form.id==="fRes")st.resDirty=true;
   if(ev.target.id==="presBusca"){st.presBusca=ev.target.value;lBuscaPres()}
   if(ev.target.id==="alBusca"){st.alBusca=ev.target.value;lAlunos()}
@@ -931,6 +1011,7 @@ document.addEventListener("submit",async ev=>{
   const f=ev.target;
   if(f.id==="fRes"){ev.preventDefault();const E=f.elements;if(await salvarDia({resumo:{tema:E.tema.value.trim(),versiculo:E.versiculo.value.trim(),texto:E.texto.value.trim(),por:meuEmail,em:new Date().toISOString()}},"Resumo salvo")){st.resDirty=false;render()}return}
   if(f.id==="fResp"){ev.preventDefault();const sel=[...f.querySelectorAll("input[name=resp]:checked")].map(i=>i.value);if(await salvarDia({responsaveis:sel},"Responsáveis salvos")){st.respDirty=false;render()}return}
+  if(f.id==="fTema"){ev.preventDefault();const E=f.elements;const t=E.titulo.value.trim();if(!t)return;if(temas.some(x=>norm(x.titulo)===norm(t))){toast("Esse tema já existe.");return}if(await gravar(()=>db.collection("ebd_temas").doc().set({titulo:t,versiculo:E.versiculo.value.trim(),orientacao:E.orientacao.value.trim(),criadoEm:new Date().toISOString()}),"Tema adicionado"))f.reset();return}
   if(f.id==="fEquipe"){ev.preventDefault();const nome=f.elements.nome.value.trim();if(!nome)return;if(equipe.some(e=>norm(e.nome)===norm(nome)&&e.funcao===f.elements.funcao.value)){toast("Essa pessoa já está na equipe.");return}if(await gravar(()=>db.collection("ebd_equipe").doc().set({nome,funcao:f.elements.funcao.value,criadoEm:new Date().toISOString()}),"Adicionado à equipe"))f.reset();return}
   if(f.id==="fNovoAluno"){ev.preventDefault();const nome=f.elements.nome.value.trim();if(!nome)return;
     if(alunos.some(x=>norm(x.nome)===norm(nome))&&!(await confirmar("Já existe um aluno com esse nome. Cadastrar mesmo assim?","Cadastrar",false)))return;
@@ -948,7 +1029,7 @@ function atualizar(){
   const d=$("#dlg");
   if(view==="presenca"){if(!$("#presLista"))render();else lPresenca()}
   else if(view==="alunos")lAlunos();
-  else if(view==="dia"){if((st.diaAba==="resumo"&&st.resDirty)||(st.diaAba==="responsaveis"&&st.respDirty))return;render()}
+  else if(view==="dia"){if((st.diaAba==="resumo"&&st.resDirty)||(st.diaAba==="responsaveis"&&st.respDirty))return;if(st.diaAba==="presenca"&&document.activeElement&&document.activeElement.id==="presQ"){renderAbaFoco();return}render()}
   else render();
   if(d.open&&d.dataset.prep&&!d.querySelector("#prTexto:focus")){}
 }
@@ -999,6 +1080,8 @@ function init(){
     assinar("ebd_aulas","a",v=>aulas=v.filter(a=>a.data&&a.salaId));
     assinar("ebd_alunos","l",v=>alunos=v.filter(a=>a.nome));
     assinar("ebd_equipe","e",v=>equipe=v.filter(e=>e.nome));
+    assinar("ebd_temas","t",v=>temas=v.filter(t=>t.titulo));
+    assinar("ebd_programa","p",v=>{programa={};v.forEach(x=>programa[x.id]=x)});
     carregarDiretorio(fdb);
   });
 }

@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Curso de batismo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<meta name="robots" content="noindex">
+<style>
+:root{--bg:#EEF0F5;--surface:#fff;--surface2:#F6F7FA;--ink:#1A1E31;--muted:#5B6176;--line:#DADDE7;--brand:#2A3889;--brand-ink:#fff;--ok:#1E8656;--warn:#B9740F;--danger:#B43A3A;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#11131B;--surface:#1A1D28;--surface2:#222634;--ink:#E8EAF2;--muted:#9AA0B5;--line:#2E3243;--brand:#8E9DF2;--brand-ink:#11131B;--ok:#4CC48D;--warn:#E8A747;--danger:#EE7B7B;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#11131B;--surface:#1A1D28;--surface2:#222634;--ink:#E8EAF2;--muted:#9AA0B5;--line:#2E3243;--brand:#8E9DF2;--brand-ink:#11131B;--ok:#4CC48D;--warn:#E8A747;--danger:#EE7B7B;color-scheme:dark}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Figtree,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+h1,h2,h3{font-family:"Bricolage Grotesque",Figtree,system-ui,sans-serif;margin:0;line-height:1.2}
+.wrap{max-width:640px;margin:0 auto;padding:20px 16px 48px;display:grid;gap:14px}
+.cab{background:var(--brand);color:var(--brand-ink);border-radius:20px;padding:22px 20px}
+.cab .igreja{margin:0 0 4px;font-weight:600;opacity:.9;font-size:.9rem}
+.cab h1{font-size:1.9rem}
+.cab p{margin:6px 0 0;opacity:.93}
+.cab .prog{height:10px;border-radius:5px;background:rgb(255 255 255/.25);margin-top:14px;overflow:hidden}
+.cab .prog i{display:block;height:100%;background:#fff;border-radius:5px}
+.cab .pc{font-size:.9rem;font-weight:600}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px;display:grid;gap:14px}
+.etapa{padding:0;overflow:hidden;gap:0}
+.et-h{display:flex;align-items:center;gap:14px;width:100%;padding:16px 18px;border:0;background:none;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.et-h:disabled{cursor:default;opacity:.6}
+.et-ic{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:700;flex:none;background:var(--surface2)}
+.etapa.atual .et-ic{background:var(--brand);color:var(--brand-ink)}
+.etapa.ok .et-ic{background:color-mix(in srgb,var(--ok) 18%,var(--surface));color:var(--ok)}
+.etapa.conversa .et-ic{background:color-mix(in srgb,var(--warn) 18%,var(--surface))}
+.etapa.atual{border:2px solid var(--brand)}
+.et-t{display:grid}
+.et-n{font-size:.8rem;color:var(--muted);font-weight:600}
+.etapa.aberta>*:not(.et-h){margin:0 18px 18px}
+.aula p{margin:0 0 12px}
+.btn{display:inline-flex;justify-content:center;align-items:center;gap:6px;border-radius:12px;padding:12px 16px;font-weight:700;text-decoration:none;background:var(--brand);color:var(--brand-ink)}
+.btn.sec{background:var(--surface2);color:var(--ink);border:1px solid var(--line)}
+.lic{display:grid;gap:14px;border-top:1px solid var(--line);padding-top:16px}
+.lic label{display:grid;gap:6px;font-weight:600}
+.opc{font-weight:400;color:var(--muted);font-size:.85rem}
+textarea{font:inherit;color:inherit;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px;width:100%;resize:vertical}
+textarea:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+.lic button{font:inherit;font-weight:700;border:0;border-radius:14px;padding:15px;background:var(--ok);color:#fff;cursor:pointer;font-size:1.05rem}
+.lic button:disabled{opacity:.6}
+.erro{margin:0;color:var(--danger);font-weight:600}
+.resp{border-top:1px solid var(--line);padding-top:12px}
+.qa{margin-top:10px}.qa .q{font-size:.88rem;color:var(--muted);font-weight:600}.qa .a{white-space:pre-wrap}
+.conv{background:color-mix(in srgb,var(--warn) 12%,var(--surface));border-radius:14px;padding:14px;display:grid;gap:10px}
+.conv p{margin:0}
+.fim{text-align:center;justify-items:center}
+.fim .ic{font-size:2.4rem}
+</style>
+</head>
+<body>
+<main class="wrap" id="app"><section class="card"><p>Carregando o curso…</p></section></main>
+<script>
+(function(){
+"use strict";
+const FB_CONFIG={apiKey:"AIzaSyAjK2jhmt10joTSFT6f6t-V23k_fZp1XUI",authDomain:"acompanhamento-membros.firebaseapp.com",projectId:"acompanhamento-membros",storageBucket:"acompanhamento-membros.firebasestorage.app",messagingSenderId:"127677935199",appId:"1:127677935199:web:a519dcefa289b894dfb5ea"};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const soDig=s=>String(s||"").replace(/[^0-9]/g,"");
+const waLink=(tel,txt)=>{let d=soDig(tel);if(d.length<=11)d="55"+d;return `https://wa.me/${d}?text=${encodeURIComponent(txt)}`};
+let db=null,id="",cand=null,etapas=[],aberta=null;
+const paragrafos=t=>esc(t||"").split(/\n\s*\n/).map(p=>`<p>${p.replace(/\n/g,"<br>")}</p>`).join("");
+function estado(){const pr=cand.progresso||{},cv=cand.conversas||{};const out=[];let livre=true;
+  etapas.forEach((e,i)=>{const p=pr[e.id],feita=!!(p&&p.concluidoEm),exige=e.exigeConversa!==false,conv=!!cv[e.id];
+    let s=feita?(exige&&!conv?"conversa":"ok"):(livre?"atual":"bloq");out.push({e,i,p,s});
+    if(!feita||(exige&&!conv))livre=false});return out}
+function render(){
+  const es=estado(),feitas=es.filter(x=>x.s==="ok"||x.s==="conversa").length,pc=etapas.length?Math.round(feitas/etapas.length*100):0;
+  if(aberta==null){const at=es.find(x=>x.s==="atual"||x.s==="conversa");aberta=at?at.e.id:null}
+  const tudo=etapas.length&&es.every(x=>x.s==="ok");
+  $("#app").innerHTML=`<header class="cab"><p class="igreja">Preparação para o batismo</p><h1>Olá, ${esc(cand.nome.split(" ")[0])}!</h1><p>Faça uma etapa de cada vez, no seu tempo. Suas respostas ficam salvas.</p><div class="prog"><i style="width:${pc}%"></i></div><p class="pc">${feitas} de ${etapas.length} etapas concluídas</p></header>
+  ${tudo?`<section class="card fim"><div class="ic">🎉</div><h2>Parabéns! Você concluiu todas as etapas.</h2><p>A liderança vai entrar em contato com você sobre a data do batismo. Deus te abençoe!</p></section>`:""}
+  ${etapas.length?es.map(x=>etapaHtml(x)).join(""):`<section class="card"><p>O curso ainda está sendo preparado. Volte em breve por este mesmo link.</p></section>`}`;
+}
+function etapaHtml({e,i,p,s}){
+  const ic={ok:"✓",conversa:"⏳",atual:String(i+1),bloq:"🔒"}[s];const lab={ok:"Concluída",conversa:"Aguardando conversa",atual:"Disponível",bloq:"Bloqueada"}[s];
+  const ab=aberta===e.id&&s!=="bloq";
+  let corpo="";
+  if(ab){
+    if(s==="atual"){corpo=`<div class="aula">${paragrafos(e.texto)}</div>${e.video?`<a class="btn sec" href="${esc(e.video)}" target="_blank" rel="noopener">▶ Assistir ao vídeo da aula</a>`:""}
+      <form class="lic" data-etapa="${e.id}"><h3>Lição</h3>${(e.perguntas||[]).map((q,k)=>q?`<label>${k+1}. ${esc(q)}<textarea name="r${k}" required rows="3"></textarea></label>`:"").join("")}
+      <label>O que você achou desta aula? <span class="opc">espaço livre</span><textarea name="coment" rows="3"></textarea></label>
+      <p class="erro" hidden></p><button type="submit">Concluí esta etapa</button></form>`}
+    else{corpo=`<div class="aula">${paragrafos(e.texto)}</div>${e.video?`<a class="btn sec" href="${esc(e.video)}" target="_blank" rel="noopener">▶ Assistir ao vídeo da aula</a>`:""}
+      ${p?`<div class="resp"><h3>Suas respostas</h3>${(e.perguntas||[]).map((q,k)=>q?`<div class="qa"><div class="q">${esc(q)}</div><div class="a">${esc((p.respostas||[])[k]||"—")}</div></div>`:"").join("")}${p.comentario?`<div class="qa"><div class="q">O que você achou</div><div class="a">${esc(p.comentario)}</div></div>`:""}</div>`:""}
+      ${s==="conversa"?`<div class="conv"><p><b>Próximo passo:</b> converse com <b>${esc(e.presbitero||"o presbítero")}</b> sobre esta etapa. Depois da conversa, a próxima etapa é liberada.</p>${e.presbTel?`<a class="btn" target="_blank" rel="noopener" href="${waLink(e.presbTel,`Olá, ${e.presbitero||""}! Sou ${cand.nome}. Concluí a etapa "${e.titulo}" do curso de batismo e gostaria de conversar com o senhor.`)}">Chamar ${esc(e.presbitero||"o presbítero")} no WhatsApp</a>`:""}</div>`:""}`}
+  }
+  return `<section class="card etapa ${s} ${ab?"aberta":""}"><button class="et-h" data-abrir="${e.id}" ${s==="bloq"?"disabled":""} aria-expanded="${ab}"><span class="et-ic">${ic}</span><span class="et-t"><span class="et-n">Etapa ${i+1} · ${lab}</span><b>${esc(e.titulo)}</b></span></button>${corpo}</section>`;
+}
+document.addEventListener("click",ev=>{const b=ev.target.closest("[data-abrir]");if(!b)return;aberta=aberta===b.dataset.abrir?"":b.dataset.abrir;render()});
+document.addEventListener("submit",async ev=>{const f=ev.target;if(!f.matches("form.lic"))return;ev.preventDefault();const eid=f.dataset.etapa;const e=etapas.find(x=>x.id===eid);const er=f.querySelector(".erro");
+  const resp=(e.perguntas||[]).map((q,k)=>q?(f.elements["r"+k]?f.elements["r"+k].value.trim():""):"");
+  if((e.perguntas||[]).some((q,k)=>q&&!resp[k])){er.textContent="Responda as perguntas da lição para concluir.";er.hidden=false;return}
+  const b=f.querySelector("button[type=submit]");b.disabled=true;b.textContent="Salvando…";
+  const val={respostas:resp.map(r=>r.slice(0,3000)),comentario:f.elements.coment.value.trim().slice(0,3000),concluidoEm:new Date().toISOString()};
+  try{await db.collection("batismo_candidatos").doc(id).update({["progresso."+eid]:val,ultimoAcesso:new Date().toISOString()});cand.progresso=cand.progresso||{};cand.progresso[eid]=val;aberta=null;render();window.scrollTo(0,0)}
+  catch(e2){console.error(e2);er.textContent="Não foi possível salvar. Verifique a internet e tente de novo.";er.hidden=false;b.disabled=false;b.textContent="Concluí esta etapa"}});
+async function init(){
+  id=new URLSearchParams(location.search).get("c")||"";
+  if(!id||!/^[A-Za-z0-9]{10,40}$/.test(id)){msg("Link incompleto. Peça para a liderança enviar o seu link de novo.");return}
+  if(!window.firebase){msg("Não foi possível carregar. Verifique a internet e recarregue a página.");return}
+  try{firebase.initializeApp(FB_CONFIG);db=firebase.firestore();
+    const [c,e]=await Promise.all([db.collection("batismo_candidatos").doc(id).get(),db.collection("batismo_etapas").get()]);
+    if(!c.exists){msg("Este link não está mais ativo. Fale com a liderança da igreja.");return}
+    cand=c.data();etapas=e.docs.map(x=>({id:x.id,...x.data()})).filter(x=>x.titulo).sort((a,b)=>(a.ordem??99)-(b.ordem??99));
+    render();db.collection("batismo_candidatos").doc(id).update({ultimoAcesso:new Date().toISOString()}).catch(()=>{});
+  }catch(e){console.error(e);msg("Não foi possível abrir o curso agora. Tente de novo em instantes.")}
+}
+function msg(t){$("#app").innerHTML=`<section class="card"><h2>Curso de batismo</h2><p>${esc(t)}</p></section>`}
+init();
+})();
+
+</script>
+</body>
+</html>
