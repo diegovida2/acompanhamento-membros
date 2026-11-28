@@ -14,15 +14,15 @@
 :root{
   --bg:#EEF0F5;--surface:#FFFFFF;--surface2:#F6F7FA;--ink:#1A1E31;--muted:#5B6176;--line:#DADDE7;
   --brand:#2A3889;--brand-ink:#FFFFFF;--danger:#B43A3A;--warn:#B9740F;--ok:#1E8656;
-  --m1:#2A3889;--m2:#16807A;--m3:#9A4A12;--m4:#6A3FCF;--m5:#1F7FA8;
+  --m1:#2A3889;--m2:#16807A;--m3:#9A4A12;--m4:#6A3FCF;--m5:#1F7FA8;--m6:#2E7D4F;
   color-scheme:light;box-sizing:border-box;
   padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
   --bg:#11131B;--surface:#1A1D28;--surface2:#222634;--ink:#E8EAF2;--muted:#9AA0B5;--line:#2E3243;
   --brand:#8E9DF2;--brand-ink:#11131B;--danger:#EE7B7B;--warn:#E8A747;--ok:#4CC48D;
-  --m1:#8E9DF2;--m2:#4CC7BE;--m3:#EBA06A;--m4:#B39CF6;--m5:#6FC0E8;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#11131B;--surface:#1A1D28;--surface2:#222634;--ink:#E8EAF2;--muted:#9AA0B5;--line:#2E3243;--brand:#8E9DF2;--brand-ink:#11131B;--danger:#EE7B7B;--warn:#E8A747;--ok:#4CC48D;--m1:#8E9DF2;--m2:#4CC7BE;--m3:#EBA06A;--m4:#B39CF6;--m5:#6FC0E8;color-scheme:dark}
+  --m1:#8E9DF2;--m2:#4CC7BE;--m3:#EBA06A;--m4:#B39CF6;--m5:#6FC0E8;--m6:#6FCF97;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#11131B;--surface:#1A1D28;--surface2:#222634;--ink:#E8EAF2;--muted:#9AA0B5;--line:#2E3243;--brand:#8E9DF2;--brand-ink:#11131B;--danger:#EE7B7B;--warn:#E8A747;--ok:#4CC48D;--m1:#8E9DF2;--m2:#4CC7BE;--m3:#EBA06A;--m4:#B39CF6;--m5:#6FC0E8;--m6:#6FCF97;color-scheme:dark}
 *,*::before,*::after{box-sizing:inherit}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
@@ -164,6 +164,7 @@ const IC={
   membros:'<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"/><circle cx="17.5" cy="9" r="2.6"/><path d="M16.5 14.6c2.6.2 4.4 2 5 4.9"/></svg>',
   ebd:'<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5.5C5.5 4 8.5 4 12 6c3.5-2 6.5-2 9-.5V19c-2.5-1.5-5.5-1.5-9 .5-3.5-2-6.5-2-9-.5z"/><path d="M12 6v13.5"/></svg>',
   visitantes:'<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="8" r="3.5"/><path d="M3.5 20c.8-3.5 3.4-5.5 6.5-5.5 1.6 0 3 .5 4.1 1.4"/><path d="M18 14v6M15 17h6"/></svg>',
+  obreiros:'<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21V11"/><path d="M12 11c0-3.5 2.5-6 6-6 0 3.5-2.5 6-6 6z"/><path d="M12 14c0-3-2.2-5-5-5 0 3 2.2 5 5 5z"/><path d="M7 21h10"/></svg>',
   batismo:'<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c3 4 5 6.8 5 9.5a5 5 0 0 1-10 0C7 9.8 9 7 12 3z"/><path d="M3 20c2 0 2-1.2 4.5-1.2S9.5 20 12 20s2.5-1.2 4.5-1.2S19 20 21 20"/></svg>',
   culto:'<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/><path d="M8 14h3M8 17.5h6"/></svg>'};
 const seta='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
@@ -171,11 +172,12 @@ const MODS={
   membros:{t:"Acompanhamento de Membros",curto:"Acompanhamento",c:"var(--m1)",href:"membros.html",d:"Cadastro, funil por departamento, cuidado, chamada e plano de ação."},
   ebd:{t:"EBD · Escola Bíblica",curto:"EBD",c:"var(--m2)",href:"ebd.html",d:"Escala de professores, preparo das aulas, presença e revistas."},
   culto:{t:"Escala de Culto",curto:"Escala de Culto",c:"var(--m3)",href:"escala-culto.html",d:"Direção, recepção, púlpito, hinos, intercessão e portaria."},
+  obreiros:{t:"Obreiros em Crescimento",curto:"Obreiros",c:"var(--m6)",href:"obreiros.html",d:"Grupos liderados por casais de ministros, escalas, ativos, frágeis e discipulado."},
   batismo:{t:"Batismo",curto:"Batismo",c:"var(--m5)",href:"batismo.html",d:"Curso de preparação em etapas, com lição e conversa com o presbítero."},
   visitantes:{t:"Visitantes",curto:"Visitantes",c:"var(--m4)",href:"visitantes.html",d:"Cadastro, QR Code do panfleto, aniversários e relatório."}};
 const stats={};const alertas=[];
 
-function meusModulos(){const m=[];if(souAdmin||(ac.papel==="lider"&&ac.departamento))m.push("membros");if(souAdmin||ac.ebd===true||ac.papel==="ebd")m.push("ebd");if(souAdmin||ac.culto===true||ac.papel==="culto")m.push("culto");if(souAdmin||ac.visitantes===true)m.push("visitantes");if(souAdmin||ac.batismo===true)m.push("batismo");return m}
+function meusModulos(){const m=[];if(souAdmin||(ac.papel==="lider"&&ac.departamento))m.push("membros");if(souAdmin||ac.ebd===true||ac.papel==="ebd")m.push("ebd");if(souAdmin||ac.culto===true||ac.papel==="culto")m.push("culto");if(souAdmin||ac.visitantes===true)m.push("visitantes");if(souAdmin||ac.batismo===true)m.push("batismo");if(souAdmin||ac.obreiros===true)m.push("obreiros");return m}
 function card(k){const m=MODS[k],s=stats[k];
   return `<a class="mod" href="${m.href}" style="--c:${m.c}"><div class="mod-h"><div class="ic">${IC[k]}</div><h3>${esc(m.t)}${k==="membros"&&!souAdmin?` <span class="hint">· ${esc(depNome(ac.departamento))}</span>`:""}</h3></div><p>${esc(m.d)}</p>
   ${s?`<div class="nums">${s.n.map(([v,l,al])=>`<div class="n ${al?"alerta":""}"><b>${v}</b><span>${esc(l)}</span></div>`).join("")}</div>${s.prox?`<div class="prox">${s.prox}</div>`:""}`:`<div class="nums carregando"><div class="n"><b>…</b><span>carregando</span></div></div>`}
@@ -240,6 +242,16 @@ async function carregarCulto(){
   render();
 }
 
+async function carregarObreiros(){
+  try{const q=souAdmin?db.collection("obreiros"):db.collection("obreiros").where("lideresEmails","array-contains",meuEmail);
+    const qg=souAdmin?db.collection("obreiros_grupos"):db.collection("obreiros_grupos").where("lideresEmails","array-contains",meuEmail);
+    const [o,g]=await Promise.all([q.get(),qg.get()]);const os=o.docs.map(x=>x.data()).filter(x=>x.nome);const gs=g.docs.map(x=>x.data());
+    const fr=os.filter(x=>x.status==="fragil").length;const semPrio=gs.filter(x=>!x.prioritarioId).length;
+    stats.obreiros={n:[[souAdmin?gs.length:os.length,souAdmin?"grupos":"obreiros no grupo"],[os.length-fr,"ativos"],[fr,"frágeis",fr>0]],prox:semPrio?`<strong>Discipulado:</strong> ${semPrio} ${semPrio===1?"grupo sem":"grupos sem"} casal prioritário`:`<strong>Discipulado:</strong> ${gs.length?"todos os grupos com casal prioritário":"nenhum grupo criado"}`};
+    if(fr)alertas.push({t:"warn",k:"obreiros",txt:`${fr} ${fr===1?"obreiro está frágil":"obreiros estão frágeis"}${souAdmin?"":" no seu grupo"}`});
+  }catch(e){console.warn(e);stats.obreiros={n:[["—","não foi possível carregar"]]}}
+  render();
+}
 async function carregarBatismo(){
   try{const [e,c]=await Promise.all([db.collection("batismo_etapas").get(),db.collection("batismo_candidatos").get()]);
     const es=e.docs.map(x=>({id:x.id,...x.data()})).filter(x=>x.titulo).sort((a,b)=>(a.ordem??99)-(b.ordem??99));
@@ -270,12 +282,12 @@ function renderAcessos(){
   const opt=v=>[["","Sem acesso"],...DEPS.map(d=>["lider:"+d[0],"Líder · "+d[1]]),["admin","Administrador (tudo)"]].map(([k,t])=>`<option value="${k}" ${k===v?"selected":""}>${t}</option>`).join("");
   const sw=(id,campo,on,dis,cor,rot)=>`<label class="sw" style="--c:${cor}"><input type="checkbox" data-id="${esc(id)}" data-campo="${campo}" ${on?"checked":""} ${dis?"disabled":""} aria-label="${esc(rot)}"><span></span></label>`;
   const linha=p=>{const adm=p.papel==="admin";const ebd=p.ebd===true||p.papel==="ebd",cul=p.culto===true||p.papel==="culto";
-    return `<tr><td><div class="pn">${esc(p.nome||p.id)}</div><div class="pe">${esc(p.id)}</div></td><td><select data-id="${esc(p.id)}" data-campo="ac" aria-label="Acompanhamento de ${esc(p.nome||p.id)}">${opt(acValor(p))}</select></td><td class="mc">${sw(p.id,"ebd",adm||ebd,adm,"var(--m2)","EBD para "+(p.nome||p.id))}</td><td class="mc">${sw(p.id,"culto",adm||cul,adm,"var(--m3)","Escala de Culto para "+(p.nome||p.id))}</td><td class="mc">${sw(p.id,"visitantes",adm||p.visitantes===true,adm,"var(--m4)","Visitantes para "+(p.nome||p.id))}</td><td class="mc">${sw(p.id,"batismo",adm||p.batismo===true,adm,"var(--m5)","Batismo para "+(p.nome||p.id))}</td><td><button class="rm" data-rm="${esc(p.id)}">Remover</button></td></tr>`};
+    return `<tr><td><div class="pn">${esc(p.nome||p.id)}</div><div class="pe">${esc(p.id)}</div></td><td><select data-id="${esc(p.id)}" data-campo="ac" aria-label="Acompanhamento de ${esc(p.nome||p.id)}">${opt(acValor(p))}</select></td><td class="mc">${sw(p.id,"ebd",adm||ebd,adm,"var(--m2)","EBD para "+(p.nome||p.id))}</td><td class="mc">${sw(p.id,"culto",adm||cul,adm,"var(--m3)","Escala de Culto para "+(p.nome||p.id))}</td><td class="mc">${sw(p.id,"visitantes",adm||p.visitantes===true,adm,"var(--m4)","Visitantes para "+(p.nome||p.id))}</td><td class="mc">${sw(p.id,"batismo",adm||p.batismo===true,adm,"var(--m5)","Batismo para "+(p.nome||p.id))}</td><td class="mc">${sw(p.id,"obreiros",adm||p.obreiros===true,adm,"var(--m6)","Obreiros para "+(p.nome||p.id))}</td><td><button class="rm" data-rm="${esc(p.id)}">Remover</button></td></tr>`};
   box.innerHTML=`<div class="ac-h"><div><h2>Acessos aos módulos</h2><p class="sub">Só o administrador vê esta área. Ligue ou desligue cada módulo por pessoa.</p></div></div>
-  <div class="scroll"><table><thead><tr><th>Pessoa</th><th><span class="dotm" style="--c:var(--m1)"></span>Acompanhamento</th><th class="mc"><span class="dotm" style="--c:var(--m2)"></span>EBD</th><th class="mc"><span class="dotm" style="--c:var(--m3)"></span>Escala de Culto</th><th class="mc"><span class="dotm" style="--c:var(--m4)"></span>Visitantes</th><th class="mc"><span class="dotm" style="--c:var(--m5)"></span>Batismo</th><th></th></tr></thead>
-  <tbody><tr><td><div class="pn">${esc(meuNome||"Você")}</div><div class="pe">${esc(DONO)}</div></td><td>Administrador (dono)</td><td class="mc">${sw("x","x",true,true,"var(--m2)","EBD")}</td><td class="mc">${sw("x","x",true,true,"var(--m3)","Escala")}</td><td class="mc">${sw("x","x",true,true,"var(--m4)","Visitantes")}</td><td class="mc">${sw("x","x",true,true,"var(--m5)","Batismo")}</td><td></td></tr>${pessoas.map(linha).join("")}</tbody></table></div>
+  <div class="scroll"><table><thead><tr><th>Pessoa</th><th><span class="dotm" style="--c:var(--m1)"></span>Acompanhamento</th><th class="mc"><span class="dotm" style="--c:var(--m2)"></span>EBD</th><th class="mc"><span class="dotm" style="--c:var(--m3)"></span>Escala de Culto</th><th class="mc"><span class="dotm" style="--c:var(--m4)"></span>Visitantes</th><th class="mc"><span class="dotm" style="--c:var(--m5)"></span>Batismo</th><th class="mc"><span class="dotm" style="--c:var(--m6)"></span>Obreiros</th><th></th></tr></thead>
+  <tbody><tr><td><div class="pn">${esc(meuNome||"Você")}</div><div class="pe">${esc(DONO)}</div></td><td>Administrador (dono)</td><td class="mc">${sw("x","x",true,true,"var(--m2)","EBD")}</td><td class="mc">${sw("x","x",true,true,"var(--m3)","Escala")}</td><td class="mc">${sw("x","x",true,true,"var(--m4)","Visitantes")}</td><td class="mc">${sw("x","x",true,true,"var(--m5)","Batismo")}</td><td class="mc">${sw("x","x",true,true,"var(--m6)","Obreiros")}</td><td></td></tr>${pessoas.map(linha).join("")}</tbody></table></div>
   <form class="add" id="fAdd"><label>Nome<input type="text" name="nome" required autocomplete="off"></label><label>E-mail Google<input type="email" name="email" required placeholder="nome@gmail.com" autocomplete="off"></label><label>Acompanhamento<select name="ac">${opt("")}</select></label><button class="btn pri" type="submit">Adicionar pessoa</button></form>
-  <p class="leg">Administrador tem todos os módulos. Um líder só vê o departamento dele no Acompanhamento. EBD, Escala de Culto, Visitantes e Batismo são liberados separadamente.</p>`;
+  <p class="leg">Administrador tem todos os módulos. Um líder só vê o departamento dele no Acompanhamento. Os demais módulos são liberados separadamente. Os líderes de grupos de obreiros ganham o acesso ao cadastrar o grupo.</p>`;
 }
 function acParaDoc(v){if(v==="admin")return {papel:"admin",departamento:""};if(v.startsWith("lider:"))return {papel:"lider",departamento:v.slice(6)};return {papel:"nenhum",departamento:""}}
 
@@ -312,7 +324,7 @@ function init(){
     const d=new Date();$("#data").textContent=DIAS[d.getDay()]+", "+d.toLocaleDateString("pt-BR",{day:"numeric",month:"long"});
     $("#usr").innerHTML=`${esc(meuEmail)} · <button class="lnk" data-act="sair">Sair</button><br><span class="papel">${souAdmin?"Administrador":ac.papel==="lider"?"Líder · "+esc(depNome(ac.departamento)):"Acesso aos módulos"}</span>`;
     render();
-    if(mods.includes("visitantes"))carregarVisitantes();if(mods.includes("batismo"))carregarBatismo();if(mods.includes("membros"))carregarMembros();if(mods.includes("ebd"))carregarEbd();if(mods.includes("culto"))carregarCulto();
+    if(mods.includes("visitantes"))carregarVisitantes();if(mods.includes("batismo"))carregarBatismo();if(mods.includes("obreiros"))carregarObreiros();if(mods.includes("membros"))carregarMembros();if(mods.includes("ebd"))carregarEbd();if(mods.includes("culto"))carregarCulto();
     if(souAdmin)carregarPessoas();
   });
 }
