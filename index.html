@@ -253,7 +253,7 @@ async function carregarAgenda(){
     evs.filter(x=>x.status==="aprovado").forEach(ev=>{const ex=new Set(ev.excecoes||[]);const dd=new Date(pd(h));while(is(dd)<=ate){const s=is(dd);let ok=false;
       if(ev.recorrencia==="semanal")ok=s>=ev.data&&(!ev.fim||s<=ev.fim)&&(ev.diasSemana&&ev.diasSemana.length?ev.diasSemana.map(Number):[pd(ev.data).getDay()]).includes(dd.getDay());
       else if(ev.recorrencia==="mensal"){const w=ev.diaSemanaMes!=null?+ev.diaSemanaMes:pd(ev.data).getDay(),n=+ev.semanaDoMes||1;if(s>=ev.data&&(!ev.fim||s<=ev.fim)&&dd.getDay()===w){const k=Math.ceil(dd.getDate()/7);const ult=new Date(dd);ult.setDate(dd.getDate()+7);ok=n===-1?ult.getMonth()!==dd.getMonth():k===n}}
-      else ok=ev.data===s;
+      else ok=ev.dataFim&&ev.dataFim>ev.data?(s>=ev.data&&s<=ev.dataFim):ev.data===s;
       if(ok&&!ex.has(s))prox.push({s,ev});dd.setDate(dd.getDate()+1)}});
     prox.sort((a,b)=>a.s.localeCompare(b.s)||(a.ev.horaIni||"").localeCompare(b.ev.horaIni||""));const hj=prox.filter(x=>x.s===h);
     stats.agenda={n:[[prox.length,"compromissos nos próximos 7 dias"],[hj.length,"hoje"],[ehSec?pend:(tm.tema?"✓":"—"),ehSec?"aguardando sua aprovação":"tema do mês",ehSec&&pend>0]],prox:tm.tema?`<strong>Tema de ${["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"][+mes.slice(5,7)-1]}:</strong> ${esc(tm.tema)}${tm.grupo?" · "+esc(tm.grupo):""}`:(hj.length?`<strong>Hoje:</strong> ${hj.map(x=>esc(x.ev.titulo)+(x.ev.horaIni?" "+x.ev.horaIni:"")).join(", ")}`:"<strong>Tema do mês:</strong> ainda não definido")};

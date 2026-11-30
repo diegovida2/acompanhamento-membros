@@ -9,7 +9,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><style>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script><style>
 :root{
   --bg:#EEF0F5;--surface:#FFFFFF;--surface2:#F6F7FA;--ink:#1A1E31;--muted:#5B6176;--line:#DADDE7;
   --brand:#2A3889;--brand-ink:#FFFFFF;
@@ -332,6 +333,8 @@ h4{margin:0 0 6px;font-size:.95rem}
 .am-t{font-weight:700;color:var(--brand)}.am-t.vz{color:var(--muted);font-weight:500;font-style:italic}
 .am-g,.am-c{font-size:.82rem;color:var(--muted)}
 .am-e{font-size:.8rem}
+.tbl{width:100%;border-collapse:collapse;font-size:.9rem}.tbl th,.tbl td{padding:6px 8px;border-top:1px solid var(--line);text-align:left}.tbl thead th{border-top:0;color:var(--muted);font-size:.8rem}
+.stat-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}.stat{background:var(--surface2);border-radius:10px;padding:10px 12px}.stat b{display:block;font-family:"Bricolage Grotesque",sans-serif;font-size:1.4rem}.stat span{font-size:.8rem;color:var(--muted)}
 .leg{display:flex;flex-wrap:wrap;gap:12px;margin-top:12px;font-size:.78rem;color:var(--muted)}
 .leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:middle}
 .leg .pdot{border:2px dashed var(--muted);width:10px;height:10px}
@@ -377,7 +380,7 @@ h4{margin:0 0 6px;font-size:.95rem}
 "use strict";
 const FB_CONFIG={apiKey:"AIzaSyAjK2jhmt10joTSFT6f6t-V23k_fZp1XUI",authDomain:"acompanhamento-membros.firebaseapp.com",projectId:"acompanhamento-membros",storageBucket:"acompanhamento-membros.firebasestorage.app",messagingSenderId:"127677935199",appId:"1:127677935199:web:a519dcefa289b894dfb5ea"};
 const DONO="diegovida2@gmail.com";
-const CATS=[["culto","Culto","#2A3889"],["reuniao","Reunião","#16807A"],["ensaio","Ensaio","#9A4A12"],["evento","Evento","#6A3FCF"],["departamento","Departamento","#1F7FA8"],["oracao","Oração","#2E7D4F"],["outro","Outro","#5B6176"]];
+const CATS=[["culto","Culto","#2A3889"],["reuniao","Reunião","#16807A"],["ensaio","Ensaio","#9A4A12"],["evento","Evento","#6A3FCF"],["departamento","Departamento","#1F7FA8"],["oracao","Oração","#2E7D4F"],["feriado","Feriado","#8A8F9E"],["outro","Outro","#5B6176"]];
 const DIAS=["Domingo","Segunda","Terça","Quarta","Quinta","Sexta","Sábado"],DC=["Dom","Seg","Ter","Qua","Qui","Sex","Sáb"];
 const MESES=["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
 const ORD=["1º","2º","3º","4º","5º"];
@@ -402,9 +405,10 @@ async function gravar(fn,ok){try{await fn();if(ok)toast(ok);return true}catch(e)
 async function copiar(t){try{await navigator.clipboard.writeText(t);toast("Copiado")}catch(_){const ta=document.createElement("textarea");ta.value=t;ta.style.position="fixed";ta.style.opacity="0";($("#dlg").open?$("#dlg"):document.body).appendChild(ta);ta.select();try{document.execCommand("copy");toast("Copiado")}catch(e){toast("Não foi possível copiar.")}ta.remove()}}
 
 /* ---------- ocorrências (únicos e repetidos) ---------- */
-function ocorrencias(ev,de,ate){const out=[];if(!ev.data)return out;const ini=ev.data>de?ev.data:de,fim=ev.fim&&ev.fim<ate?ev.fim:ate;if(ini>fim)return out;const ex=new Set(ev.excecoes||[]);
+function ocorrencias(ev,de,ate){const out=[];if(!ev.data)return out;const ini=ev.data>de?ev.data:de,fimEv=(!ev.recorrencia||ev.recorrencia==="unica")&&ev.dataFim?ev.dataFim:ev.fim,fim=fimEv&&fimEv<ate?fimEv:ate;if(ini>fim)return out;const ex=new Set(ev.excecoes||[]);
   if(ev.recorrencia==="semanal"){const ds=ev.diasSemana&&ev.diasSemana.length?ev.diasSemana.map(Number):[dt(ev.data).getDay()];const d=dt(ini);while(iso(d)<=fim){if(ds.includes(d.getDay())&&!ex.has(iso(d)))out.push(iso(d));d.setDate(d.getDate()+1)}}
   else if(ev.recorrencia==="mensal"){const n=+ev.semanaDoMes||1,w=ev.diaSemanaMes!=null?+ev.diaSemanaMes:dt(ev.data).getDay();let m=ini.slice(0,7);while(m<=fim.slice(0,7)){const d=nthDia(m,n,w);if(d&&d>=ini&&d<=fim&&!ex.has(d))out.push(d);m=mesMais(m,1)}}
+  else if(ev.dataFim&&ev.dataFim>ev.data){const d=dt(ini);while(iso(d)<=fim){if(!ex.has(iso(d)))out.push(iso(d));d.setDate(d.getDate()+1)}}
   else if(ev.data>=de&&ev.data<=ate&&!ex.has(ev.data))out.push(ev.data);
   return out}
 function nthDia(m,n,w){if(n===-1){const d=new Date(+m.slice(0,4),+m.slice(5,7),0);while(d.getDay()!==w)d.setDate(d.getDate()-1);return iso(d)}const d=new Date(+m.slice(0,4),+m.slice(5,7)-1,1);while(d.getDay()!==w)d.setDate(d.getDate()+1);d.setDate(d.getDate()+7*(n-1));return d.getMonth()===+m.slice(5,7)-1?iso(d):null}
@@ -413,6 +417,8 @@ function doPeriodo(de,ate,soAprov){const out=[];(soAprov?eventos.filter(e=>e.sta
 const fimMes=m=>iso(new Date(+m.slice(0,4),+m.slice(5,7),0));
 function recTxt(ev){if(ev.recorrencia==="semanal"){const ds=(ev.diasSemana&&ev.diasSemana.length?ev.diasSemana:[dt(ev.data).getDay()]).map(Number);const nm=x=>x===0||x===6?DIAS[x].toLowerCase():DIAS[x].toLowerCase()+"-feira";return ds.length===1?(ds[0]===0||ds[0]===6?"Todo ":"Toda ")+nm(ds[0]):"Toda semana: "+ds.map(x=>DIAS[x].toLowerCase()).join(", ")}
   if(ev.recorrencia==="mensal"){const n=+ev.semanaDoMes||1,w=ev.diaSemanaMes!=null?+ev.diaSemanaMes:dt(ev.data).getDay();return (n===-1?"Último":ORD[n-1])+" "+DIAS[w].toLowerCase()+" do mês"}return ""}
+const faixa=(o)=>o.ev.dataFim&&o.ev.dataFim>o.ev.data&&(!o.ev.recorrencia||o.ev.recorrencia==="unica")?`${fmtC(o.ev.data)} a ${fmtC(o.ev.dataFim)}`:`${fmtC(o.d)} (${DC[dt(o.d).getDay()]})`;
+const primeiroDia=(o,arr)=>!(o.ev.dataFim&&o.ev.dataFim>o.ev.data)||arr.findIndex(x=>x.ev.id===o.ev.id)===arr.indexOf(o);
 const hora=ev=>ev.horaIni?(ev.horaIni.replace(":","h")+(ev.horaFim?" às "+ev.horaFim.replace(":","h"):"")):"";
 
 /* ---------- telas ---------- */
@@ -421,9 +427,9 @@ function route(){const h=(location.hash||"").slice(1);view=VIEWS.includes(h)?h:"
 function render(){if(!db)return;const pend=eventos.filter(e=>e.status==="pendente").length;const tb=$("#tabAprov");if(tb){tb.hidden=!souSec;tb.innerHTML=`Aprovações${pend?` <span class="bdg">${pend}</span>`:""}`}
   const app=$("#app");if(view==="semana")app.innerHTML=vSemana();else if(view==="ano")app.innerHTML=vAno();else if(view==="aprovacoes")app.innerHTML=vAprov();else app.innerHTML=vMes()}
 function cabMes(m){const t=meses[m]||{};const tem=t.tema||t.proposito||t.grupo;
-  return `<section class="mes-cab ${tem?"":"vazio"}"><div class="mes-cab-t"><span class="mes-n">${MESES[+m.slice(5,7)-1]} <small>${m.slice(0,4)}</small></span>${souSec?`<button class="btn sm cab-ed" data-ed-mes="${m}">${tem?"Editar tema":"+ Tema do mês"}</button>`:""}</div>
+  return `<section class="mes-cab ${tem?"":"vazio"}"><div class="mes-cab-t"><span class="mes-n">${MESES[+m.slice(5,7)-1]} <small>${m.slice(0,4)}${(meses[m.slice(0,4)]||{}).tema?" · "+esc(meses[m.slice(0,4)].tema):""}</small></span>${souSec?`<button class="btn sm cab-ed" data-ed-mes="${m}">${tem?"Editar tema":"+ Tema do mês"}</button>`:""}</div>
   ${tem?`${t.tema?`<h2 class="mes-tema">${esc(t.tema)}</h2>`:""}<div class="mes-info">${t.proposito?`<div><span>Propósito</span>${esc(t.proposito)}</div>`:""}${t.versiculo?`<div><span>Versículo</span>${esc(t.versiculo)}</div>`:""}${t.grupo?`<div><span>Grupo responsável</span>${esc(t.grupo)}</div>`:""}</div>`:`<p class="mes-vz">Tema, propósito e grupo responsável do mês ainda não definidos.</p>`}</section>`}
-const barra=()=>`<div class="ag-bar"><div class="mes-nav"><button class="btn sm" data-ref="-1" aria-label="Anterior">‹</button><b>${view==="ano"?st.ref.slice(0,4):view==="semana"?"Semana de "+fmtC(st.sem)+" a "+fmtC(iso(new Date(dt(st.sem).getTime()+6*864e5))):mesTit(st.ref)}</b><button class="btn sm" data-ref="1" aria-label="Próximo">›</button><button class="btn sm ghost" data-act="hoje">Hoje</button></div><div class="ag-acts">${view==="mes"?`<div class="seg"><button data-modo="cal" aria-pressed="${st.modo==="cal"}">Calendário</button><button data-modo="lista" aria-pressed="${st.modo==="lista"}">Lista</button></div>`:""}<button class="btn" data-act="whats">📲 Enviar no WhatsApp</button><button class="btn pri" data-act="novo">+ Novo compromisso</button></div></div>`;
+const barra=()=>`<div class="ag-bar"><div class="mes-nav"><button class="btn sm" data-ref="-1" aria-label="Anterior">‹</button><b>${view==="ano"?st.ref.slice(0,4):view==="semana"?"Semana de "+fmtC(st.sem)+" a "+fmtC(iso(new Date(dt(st.sem).getTime()+6*864e5))):mesTit(st.ref)}</b><button class="btn sm" data-ref="1" aria-label="Próximo">›</button><button class="btn sm ghost" data-act="hoje">Hoje</button></div><div class="ag-acts">${view==="mes"?`<div class="seg"><button data-modo="cal" aria-pressed="${st.modo==="cal"}">Calendário</button><button data-modo="lista" aria-pressed="${st.modo==="lista"}">Lista</button></div>`:""}${souSec?`<button class="btn" data-act="importar">Importar planilha</button>`:""}<button class="btn" data-act="whats">📲 Enviar no WhatsApp</button><button class="btn pri" data-act="novo">+ Novo compromisso</button></div></div>`;
 function chipEv(o,curto){const c=cat(o.ev.categoria);return `<button class="ev ${o.ev.status==="pendente"?"pend":""}" style="--c:${c[2]}" data-ver="${o.ev.id}" data-dia="${o.d}"><span class="ev-h">${esc(o.ev.horaIni||"")}</span> <span class="ev-t">${esc(o.ev.titulo)}</span>${o.ev.status==="pendente"&&!curto?` <span class="mini">aguardando aprovação</span>`:""}</button>`}
 function vMes(){const m=st.ref,de=m+"-01",ate=fimMes(m);const oc=doPeriodo(de,ate);const h=hoje();let corpo;
   if(st.modo==="cal"){const d0=dt(de);const ini=new Date(d0);ini.setDate(1-d0.getDay());const cel=[];for(let i=0;i<42;i++){const d=new Date(ini);d.setDate(ini.getDate()+i);const s=iso(d);if(i>=35&&s>ate)break;cel.push(s)}
@@ -437,8 +443,8 @@ function legenda(){return `<div class="leg">${CATS.map(c=>`<span><i style="backg
 function inicioSemana(s){const d=dt(s);d.setDate(d.getDate()-d.getDay());return iso(d)}
 function vSemana(){if(!st.sem)st.sem=inicioSemana(hoje());const de=st.sem,ate=iso(new Date(dt(de).getTime()+6*864e5));const oc=doPeriodo(de,ate);
   return cabMes(de.slice(0,7))+barra()+`<div class="sem">${[...Array(7).keys()].map(i=>{const s=iso(new Date(dt(de).getTime()+i*864e5));const os=oc.filter(o=>o.d===s);return `<section class="sd ${s===hoje()?"hoje":""}"><div class="sd-h"><b>${DIAS[i]}</b><span>${fmtC(s)}</span><button class="btn sm ghost" data-novo-dia="${s}" aria-label="Novo compromisso">+</button></div>${os.length?os.map(o=>{const c=cat(o.ev.categoria);return `<button class="item ${o.ev.status==="pendente"?"pend":""}" style="--c:${c[2]}" data-ver="${o.ev.id}" data-dia="${s}"><span class="it-h">${esc(hora(o.ev)||"Dia todo")}</span><span class="it-t">${esc(o.ev.titulo)}</span><span class="it-m">${esc(c[1])}${o.ev.local?" · "+esc(o.ev.local):""}</span></button>`}).join(""):`<p class="empty sm">Livre</p>`}</section>`}).join("")}</div>`+legenda()}
-function vAno(){const y=st.ref.slice(0,4);
-  return barra()+`<div class="ano">${[...Array(12).keys()].map(i=>{const m=y+"-"+pad(i+1);const t=meses[m]||{};const oc=doPeriodo(m+"-01",fimMes(m),true);const esp=oc.filter(o=>o.ev.recorrencia==="unica"||!o.ev.recorrencia);
+function vAno(){const y=st.ref.slice(0,4);const ta=meses[y]||{};
+  return `<section class="mes-cab ${ta.tema?"":"vazio"}"><div class="mes-cab-t"><span class="mes-n">Ano de ${y}</span>${souSec?`<button class="btn sm cab-ed" data-ed-ano="${y}">${ta.tema?"Editar tema do ano":"+ Tema do ano"}</button>`:""}</div>${ta.tema?`<h2 class="mes-tema">${esc(ta.tema)}</h2>`:`<p class="mes-vz">Tema do ano ainda não definido.</p>`}</section>`+barra()+`<div class="ano">${[...Array(12).keys()].map(i=>{const m=y+"-"+pad(i+1);const t=meses[m]||{};const oc=doPeriodo(m+"-01",fimMes(m),true);const esp=oc.filter(o=>o.ev.recorrencia==="unica"||!o.ev.recorrencia);
     return `<button class="am ${m===hoje().slice(0,7)?"atual":""}" data-ir-mes="${m}"><span class="am-n">${MESES[i]}</span>${t.tema?`<span class="am-t">${esc(t.tema)}</span>`:`<span class="am-t vz">Tema a definir</span>`}${t.grupo?`<span class="am-g">👥 ${esc(t.grupo)}</span>`:""}<span class="am-c">${oc.length} compromissos${esp.length?` · ${esp.length} especiais`:""}</span>${esp.slice(0,3).map(o=>`<span class="am-e">${fmtC(o.d)} ${esc(o.ev.titulo)}</span>`).join("")}</button>`}).join("")}</div>`}
 function vAprov(){const ps=eventos.filter(e=>e.status==="pendente").sort((a,b)=>(a.data||"").localeCompare(b.data||""));const rec=eventos.filter(e=>e.status==="recusado").sort((a,b)=>(b.atualizadoEm||"").localeCompare(a.atualizadoEm||"")).slice(0,10);
   return `<div class="view-title"><div><h2>Aprovações da secretaria</h2><p class="sub">Compromissos enviados que só entram na agenda depois do seu ok.</p></div>${souAdmin?`<button class="btn" data-act="secretarios">Quem aprova</button>`:""}</div>
@@ -460,6 +466,7 @@ function dlgEvento(id,diaIni){const e=id?eventos.find(x=>x.id===id):{data:diaIni
     <label>Termina <span class="hint">opcional</span><input type="time" name="horaFim" value="${esc(e.horaFim)}"></label>
     <label>Local<input name="local" value="${esc(e.local)}" placeholder="Ex.: Templo, salão, casa do irmão…"></label>
     <label>Responsável / grupo<input name="responsavel" value="${esc(e.responsavel)}" placeholder="Ex.: Departamento de Jovens"></label>
+    <label class="rec-df" ${e.recorrencia&&e.recorrencia!=="unica"?"hidden":""}>Termina em <span class="hint">se durar vários dias</span><input type="date" name="dataFim" value="${esc(e.dataFim)}"></label>
     <label class="full">Repete?<select name="recorrencia"><option value="unica" ${!e.recorrencia||e.recorrencia==="unica"?"selected":""}>Não, só nesta data</option><option value="semanal" ${e.recorrencia==="semanal"?"selected":""}>Toda semana</option><option value="mensal" ${e.recorrencia==="mensal"?"selected":""}>Todo mês (ex.: 1º sábado)</option></select></label>
     <div class="full rec-sem" ${e.recorrencia==="semanal"?"":"hidden"}><div class="lbl">Dias da semana</div><div class="opts">${DIAS.map((x,i)=>`<label class="opt ${(e.diasSemana||[w]).map(Number).includes(i)?"on":""}"><input type="checkbox" name="ds" value="${i}" ${(e.diasSemana||[w]).map(Number).includes(i)?"checked":""}>${DC[i]}</label>`).join("")}</div></div>
     <div class="full form rec-mes" ${e.recorrencia==="mensal"?"":"hidden"}><label>Qual semana<select name="semanaDoMes">${[1,2,3,4,5,-1].map(n=>`<option value="${n}" ${(+e.semanaDoMes||Math.ceil(dt(e.data).getDate()/7))===n?"selected":""}>${n===-1?"Último":ORD[n-1]}</option>`).join("")}</select></label><label>Dia<select name="diaSemanaMes">${DIAS.map((x,i)=>`<option value="${i}" ${(e.diaSemanaMes!=null?+e.diaSemanaMes:w)===i?"selected":""}>${x}</option>`).join("")}</select></label></div>
@@ -467,11 +474,11 @@ function dlgEvento(id,diaIni){const e=id?eventos.find(x=>x.id===id):{data:diaIni
     <label class="full">Detalhes <span class="hint">opcional</span><textarea name="descricao" placeholder="Informações para quem vai participar">${esc(e.descricao)}</textarea></label>
   </div></div>
   <div class="dlg-f">${id&&(souSec||(e.criadoPor===meuEmail&&e.status==="pendente"))?`<button type="button" class="btn danger ghost" data-excluir="${id}" style="margin-right:auto">Excluir</button>`:""}<button class="btn pri" type="submit">${souSec?(id?"Salvar":"Salvar na agenda"):"Enviar para aprovação"}</button></div></form>`;
-  const f=d.querySelector("#fEv");const sync=()=>{const r=f.elements.recorrencia.value;f.querySelector(".rec-sem").hidden=r!=="semanal";f.querySelector(".rec-mes").hidden=r!=="mensal";f.querySelector(".rec-fim").hidden=r==="unica"};
+  const f=d.querySelector("#fEv");const sync=()=>{const r=f.elements.recorrencia.value;f.querySelector(".rec-sem").hidden=r!=="semanal";f.querySelector(".rec-mes").hidden=r!=="mensal";f.querySelector(".rec-fim").hidden=r==="unica";f.querySelector(".rec-df").hidden=r!=="unica"};
   f.elements.recorrencia.addEventListener("change",sync);f.addEventListener("change",ev=>{if(ev.target.name==="ds")ev.target.closest(".opt").classList.toggle("on",ev.target.checked)});
   f.addEventListener("submit",async ev=>{ev.preventDefault();const E=f.elements;const r=E.recorrencia.value;
     const v={titulo:E.titulo.value.trim(),data:E.data.value,categoria:E.categoria.value,horaIni:E.horaIni.value,horaFim:E.horaFim.value,local:E.local.value.trim(),responsavel:E.responsavel.value.trim(),descricao:E.descricao.value.trim(),recorrencia:r,
-      diasSemana:r==="semanal"?[...f.querySelectorAll("input[name=ds]:checked")].map(x=>+x.value):[],semanaDoMes:r==="mensal"?+E.semanaDoMes.value:null,diaSemanaMes:r==="mensal"?+E.diaSemanaMes.value:null,fim:r==="unica"?"":E.fim.value,atualizadoEm:new Date().toISOString()};
+      diasSemana:r==="semanal"?[...f.querySelectorAll("input[name=ds]:checked")].map(x=>+x.value):[],semanaDoMes:r==="mensal"?+E.semanaDoMes.value:null,diaSemanaMes:r==="mensal"?+E.diaSemanaMes.value:null,fim:r==="unica"?"":E.fim.value,dataFim:r==="unica"&&E.dataFim.value>E.data.value?E.dataFim.value:"",atualizadoEm:new Date().toISOString()};
     if(!v.titulo||!v.data)return;if(r==="semanal"&&!v.diasSemana.length){toast("Escolha pelo menos um dia da semana.");return}
     let ok;
     if(id){if(!souSec)v.status="pendente";ok=await gravar(()=>db.collection("agenda_eventos").doc(id).update(v),souSec?"Compromisso salvo":"Alteração enviada para aprovação")}
@@ -502,17 +509,45 @@ async function dlgSecretarios(){const d=$("#dlg");const ls=cfg.secretarios||[];
     if(await gravar(async()=>{await db.collection("config").doc("agenda").set({secretarios:nova});const r=db.collection("acessos").doc(em);const x=await r.get();if(x.exists){if(x.data().agenda!==true)await r.update({agenda:true})}else await r.set({email:em,nome:E.nome.value.trim(),papel:"nenhum",departamento:"",agenda:true,liberadoPor:meuEmail,liberadoEm:new Date().toISOString()})},"Secretaria adicionada")){cfg.secretarios=nova;dlgSecretarios()}});
   d.showModal()}
 
+/* ---------- tema do ano e importação ---------- */
+function dlgAno(y){const t=meses[y]||{};const d=$("#dlg");d.innerHTML=`<form id="fAno"><div class="dlg-h"><h2>Tema do ano ${y}</h2><button type="button" class="btn ghost sm" data-close>Fechar</button></div><div class="dlg-b"><label class="lbl2" style="display:grid;gap:4px">Tema<input name="tema" value="${esc(t.tema)}" placeholder="Ex.: Ano do Despertar"></label></div><div class="dlg-f"><button class="btn pri" type="submit">Salvar</button></div></form>`;
+  d.querySelector("#fAno").addEventListener("submit",async ev=>{ev.preventDefault();if(await gravar(()=>db.collection("agenda_meses").doc(y).set({tema:ev.target.elements.tema.value.trim(),atualizadoPor:meuEmail,atualizadoEm:new Date().toISOString()}),"Tema do ano salvo"))d.close()});d.showModal()}
+const nrm=s=>String(s||"").normalize("NFD").replace(/[^a-zA-Z0-9 ]/g,"").toLowerCase().replace(/ +/g," ").trim();
+let impEv=[],impTema="",impAno="";
+function paraIso(v){const s=String(v||"").trim();let m=s.match(/^([0-9]{1,2})[/]([0-9]{1,2})[/]([0-9]{2,4})/);if(m){const y=m[3].length===2?"20"+m[3]:m[3];return `${y}-${pad(m[2])}-${pad(m[1])}`}m=s.match(/^([0-9]{4})-([0-9]{2})-([0-9]{2})/);return m?m[0]:""}
+const catDe=t=>{const n=nrm(t);const c=CATS.find(x=>nrm(x[1])===n||x[0]===n);return c?c[0]:"evento"};
+function dlgImportar(){const d=$("#dlg");d.innerHTML=`<div class="dlg-h"><div><h2>Importar compromissos</h2><div class="sub">Planilha com as colunas Data, Até, Compromisso, Categoria, Horário, Local e Responsável.</div></div><button class="btn ghost sm" data-close>Fechar</button></div><div class="dlg-b"><label class="btn pri" style="justify-self:start">Escolher planilha (.xlsx)<input type="file" id="fImpAg" accept=".xlsx,.xls,.csv" hidden></label><div id="impAgPrev"></div></div>`;
+  d.querySelector("#fImpAg").addEventListener("change",e=>lerAgenda(e.target.files[0]));d.showModal()}
+async function lerAgenda(file){const box=$("#impAgPrev");if(!file||!box)return;if(!window.XLSX){box.innerHTML=`<p class="notice">Leitor de planilhas indisponível. Recarregue a página.</p>`;return}
+  try{const wb=XLSX.read(await file.arrayBuffer(),{type:"array"});const ws=wb.Sheets[wb.SheetNames[0]];const aoa=XLSX.utils.sheet_to_json(ws,{header:1,defval:"",raw:false,dateNF:"dd/mm/yyyy"});
+    impTema="";aoa.forEach(r=>r.forEach(c=>{const m=String(c).match(/^tema do ano:\s*(.+)$/i);if(m)impTema=m[1].trim()}));
+    const hi=aoa.findIndex(r=>r.some(c=>nrm(c)==="data")&&r.some(c=>nrm(c)==="compromisso"));if(hi<0)throw new Error("cab");const H=aoa[hi].map(nrm);const col=k=>H.findIndex(h=>h.startsWith(k));
+    const c={d:col("data"),a:col("ate"),t:col("compromisso"),cat:col("categoria"),h:col("horario"),l:col("local"),r:col("responsavel"),o:col("observ")};
+    impEv=[];for(const r of aoa.slice(hi+1)){const t=String(r[c.t]||"").trim();const d=paraIso(r[c.d]);if(!t||!d)continue;const a=c.a>=0?paraIso(r[c.a]):"";let h=c.h>=0?r[c.h]:"";if(h instanceof Date)h=pad(h.getHours())+":"+pad(h.getMinutes());h=String(h||"").trim().replace("h",":").slice(0,5);if(/^[0-9]{1,2}:[0-9]{2}$/.test(h))h=h.padStart(5,"0");else h="";
+      const dup=eventos.some(e=>e.data===d&&nrm(e.titulo)===nrm(t));impEv.push({data:d,dataFim:a&&a>d?a:"",titulo:t,categoria:catDe(c.cat>=0?r[c.cat]:""),horaIni:h,local:c.l>=0?String(r[c.l]||"").trim():"",responsavel:c.r>=0?String(r[c.r]||"").trim():"",descricao:c.o>=0?String(r[c.o]||"").trim():"",dup})}
+    impAno=impEv.length?impEv[0].data.slice(0,4):"";
+  }catch(e){console.error(e);box.innerHTML=`<p class="notice">Não consegui ler a planilha. Confira se tem as colunas “Data” e “Compromisso”.</p>`;return}
+  const novos=impEv.filter(x=>!x.dup);
+  box.innerHTML=`<div class="stat-row" style="margin-top:10px"><div class="stat"><b>${impEv.length}</b><span>compromissos na planilha</span></div><div class="stat"><b>${novos.length}</b><span>novos</span></div><div class="stat"><b>${impEv.length-novos.length}</b><span>já estavam na agenda</span></div></div>
+  ${impTema?`<p class="notice" style="margin:10px 0 0">Tema do ano ${impAno}: <b>${esc(impTema)}</b> · será salvo junto.</p>`:""}
+  <div class="scroll" style="margin-top:10px;max-height:46vh;overflow:auto"><table class="tbl"><thead><tr><th>Data</th><th>Compromisso</th><th>Categoria</th></tr></thead><tbody>${impEv.map(x=>`<tr style="${x.dup?"opacity:.5":""}"><td>${fmtC(x.data)}${x.dataFim?" a "+fmtC(x.dataFim):""}</td><td>${esc(x.titulo)}${x.dup?" <span class='hint'>(já existe)</span>":""}</td><td>${esc(cat(x.categoria)[1])}</td></tr>`).join("")}</tbody></table></div>
+  <div style="display:flex;justify-content:flex-end;margin-top:10px"><button class="btn pri" data-act="imp-ag" ${novos.length||impTema?"":"disabled"}>Importar ${novos.length} ${novos.length===1?"compromisso":"compromissos"}</button></div>`}
+async function salvarAgenda(btn){btn.disabled=true;const novos=impEv.filter(x=>!x.dup);const agora=new Date().toISOString();let n=0;
+  if(impTema&&impAno&&!(meses[impAno]||{}).tema)await gravar(()=>db.collection("agenda_meses").doc(impAno).set({tema:impTema,atualizadoPor:meuEmail,atualizadoEm:agora}));
+  for(const x of novos){const {dup,...v}=x;if(await gravar(()=>db.collection("agenda_eventos").doc().set({...v,horaFim:"",recorrencia:"unica",diasSemana:[],semanaDoMes:null,diaSemanaMes:null,fim:"",excecoes:[],status:"aprovado",criadoPor:meuEmail,criadoPorNome:meuNome,criadoEm:agora,atualizadoEm:agora,aprovadoPor:meuEmail,aprovadoEm:agora,origem:"planilha"})))n++;else break;btn.textContent=`Importando… ${n} de ${novos.length}`}
+  toast(`${n} compromissos importados`);$("#dlg").close();if(impAno){st.ref=impAno+"-01";location.hash="#ano";render()}}
+
 /* ---------- WhatsApp ---------- */
 function textoPeriodo(tipo){const y=st.ref.slice(0,4);const L=[];
   const blocoMes=(m,resumo)=>{const t=meses[m]||{};const oc=doPeriodo(m+"-01",fimMes(m),true);const out=[`*🗓️ ${MESES[+m.slice(5,7)-1].toUpperCase()} ${m.slice(0,4)}*`];
     if(t.tema)out.push(`✨ *Tema:* ${t.tema}`);if(t.proposito)out.push(`🙏 *Propósito:* ${t.proposito}`);if(t.versiculo)out.push(`📖 ${t.versiculo}`);if(t.grupo)out.push(`👥 *Grupo responsável:* ${t.grupo}`);
     if(resumo){const fixos=[...new Map(oc.filter(o=>o.ev.recorrencia&&o.ev.recorrencia!=="unica").map(o=>[o.ev.id,o.ev])).values()];const esp=oc.filter(o=>!o.ev.recorrencia||o.ev.recorrencia==="unica");
-      if(esp.length){out.push("");esp.forEach(o=>out.push(`• ${fmtC(o.d)} (${DC[dt(o.d).getDay()]})${o.ev.horaIni?" "+o.ev.horaIni.replace(":","h"):""} – ${o.ev.titulo}`))}
+      if(esp.length){out.push("");esp.filter(o=>primeiroDia(o,esp)).forEach(o=>out.push(`• ${faixa(o)}${o.ev.horaIni?" "+o.ev.horaIni.replace(":","h"):""} – ${o.ev.titulo}`))}
       return {out,fixos}}
-    if(oc.length)out.push("");oc.forEach(o=>out.push(`• ${fmtC(o.d)} (${DC[dt(o.d).getDay()]})${o.ev.horaIni?" "+o.ev.horaIni.replace(":","h"):""} – ${o.ev.titulo}${o.ev.local?" · "+o.ev.local:""}`));return {out,fixos:[]}};
+    if(oc.length)out.push("");oc.filter(o=>primeiroDia(o,oc)).forEach(o=>out.push(`• ${faixa(o)}${o.ev.horaIni?" "+o.ev.horaIni.replace(":","h"):""} – ${o.ev.titulo}${o.ev.local?" · "+o.ev.local:""}`));return {out,fixos:[]}};
   if(tipo==="mes"){L.push(...blocoMes(st.ref,false).out)}
   else if(tipo==="semana"){const de=st.sem||inicioSemana(hoje()),ate=iso(new Date(dt(de).getTime()+6*864e5));L.push(`*🗓️ AGENDA DA SEMANA · ${fmtC(de)} a ${fmtC(ate)}*`,"");doPeriodo(de,ate,true).forEach(o=>L.push(`• ${DIAS[dt(o.d).getDay()]} ${fmtC(o.d)}${o.ev.horaIni?" "+o.ev.horaIni.replace(":","h"):""} – ${o.ev.titulo}${o.ev.local?" · "+o.ev.local:""}`))}
-  else{L.push(`*🗓️ AGENDA ${y}*`);const fixos=new Map();for(let i=1;i<=12;i++){const b=blocoMes(y+"-"+pad(i),true);L.push("",...b.out);b.fixos.forEach(f=>fixos.set(f.id,f))}
+  else{L.push(`*🗓️ AGENDA ${y}*`);if((meses[y]||{}).tema)L.push(`*${meses[y].tema.toUpperCase()}*`);const fixos=new Map();for(let i=1;i<=12;i++){const b=blocoMes(y+"-"+pad(i),true);L.push("",...b.out);b.fixos.forEach(f=>fixos.set(f.id,f))}
     if(fixos.size){L.push("","*⛪ TODAS AS SEMANAS / MESES*");[...fixos.values()].forEach(f=>L.push(`• ${recTxt(f)}${f.horaIni?" "+f.horaIni.replace(":","h"):""} – ${f.titulo}`))}}
   L.push("","_Agenda sujeita a alterações. Deus abençoe!_");return L.join(NL)}
 function dlgWhats(tipo){tipo=tipo||"mes";const d=$("#dlg");const txt=textoPeriodo(tipo);
@@ -536,6 +571,9 @@ document.addEventListener("click",async ev=>{const t=ev.target.closest("button,a
   if(ds.ver){dlgVer(ds.ver,ds.dia);return}
   if(ds.editar){dlgEvento(ds.editar);return}
   if(ds.edMes){dlgMes(ds.edMes);return}
+  if(ds.edAno){dlgAno(ds.edAno);return}
+  if(ds.act==="importar"){dlgImportar();return}
+  if(ds.act==="imp-ag"){salvarAgenda(t);return}
   if(ds.act==="secretarios"){dlgSecretarios();return}
   if(ds.rmSec){const nova=(cfg.secretarios||[]).filter(x=>x!==ds.rmSec);if(await gravar(()=>db.collection("config").doc("agenda").set({secretarios:nova}),"Removido")){cfg.secretarios=nova;dlgSecretarios()}return}
   if(ds.aprovar){await gravar(()=>db.collection("agenda_eventos").doc(ds.aprovar).update({status:"aprovado",aprovadoPor:meuEmail,aprovadoEm:new Date().toISOString(),motivoRecusa:""}),"Aprovado e publicado na agenda");return}
